@@ -1,6 +1,8 @@
 
 using Michelangelo_s_Board_Game_Cafe.Data;
 using Michelangelo_s_Board_Game_Cafe.Models;
+using Michelangelo_s_Board_Game_Cafe.Services.Translation;
+using Michelangelo_s_Board_Game_Cafe.Services.Wikipedia;
 
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +16,18 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+
+builder.Services.AddHttpClient<ITranslationService, MyMemoryTranslationService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
+
+builder.Services.AddHttpClient<IWikipediaService, WikipediaService>(client =>
+{
+    client.DefaultRequestHeaders.UserAgent.ParseAdd(
+        "MichelangelosBoardGameCafe/1.0 (https://github.com/Alperzturan/AgTabanliTeknolojilerveUygulamalariProje)");
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
 
 //DB CONNECTION
 var connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION");
@@ -64,38 +78,6 @@ app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
 
-
-
-using (var scope = app.Services.CreateScope())
-{
-    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
-    string[] roles = ["Member", "Employee"];
-    foreach (var role in roles)
-    {
-        if (!await roleManager.RoleExistsAsync(role))
-        {
-            await roleManager.CreateAsync(new IdentityRole(role));
-        }
-    }
-
-
-    var adminEmail = "admin@michelangelo.com";
-    if (await userManager.FindByEmailAsync(adminEmail) == null)
-    {
-        var adminUser = new AppUser
-        {
-            UserName = adminEmail,
-            Email = adminEmail,
-            FullName = "Gamemaster Admin"
-        };
-        var result = await userManager.CreateAsync(adminUser, "admin123");
-        if (result.Succeeded)
-        {
-            await userManager.AddToRoleAsync(adminUser, "Employee");
-        }
-    }
-}
-
+await DbInitializer.SeedAsync(app.Services);
 
 app.Run();
