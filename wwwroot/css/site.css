@@ -130,7 +130,8 @@ body {
   max-width: 450px;
 }
 
-.form-control:focus {
+.form-control:focus,
+.form-select:focus {
   border-color: #D97706;
   box-shadow: 0 0 0 4px #D97706;
 }
@@ -212,6 +213,13 @@ body {
   padding: 3px 8px;
   font-size: 0.75rem;
   font-weight: 600;
+}
+
+.game-cards:hover .wiki-badge {
+  background-color: #D97706;
+  color: #FAF6F0;
+  border-color: #D97706;
+  transition: 0.25s ease;
 }
 
 .game-cover-wrapper {
@@ -602,7 +610,18 @@ body {
 }
 
 .reservation-game-search {
-  max-width: 240px;
+  width: auto;
+  max-width: 260px;
+}
+
+.res-search-input {
+  width: 200px;
+  padding: 6px 10px;
+}
+
+.res-search-input:focus {
+  outline: none;
+  box-shadow: none;
 }
 
 .reservation-games-grid {
