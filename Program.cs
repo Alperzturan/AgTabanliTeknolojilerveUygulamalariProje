@@ -1,6 +1,7 @@
 
 using Michelangelo_s_Board_Game_Cafe.Data;
 using Michelangelo_s_Board_Game_Cafe.Models;
+using Michelangelo_s_Board_Game_Cafe.Services.Reservation;
 using Michelangelo_s_Board_Game_Cafe.Services.Translation;
 using Michelangelo_s_Board_Game_Cafe.Services.Wikipedia;
 
@@ -16,6 +17,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+builder.Services.AddScoped<IReservationService, ReservationService>();
 
 builder.Services.AddHttpClient<ITranslationService, MyMemoryTranslationService>(client =>
 {
@@ -50,6 +52,11 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 })
 .AddEntityFrameworkStores<CafeDbContext>()
 .AddDefaultTokenProviders();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/GirisYap";
+});
 
 
 
