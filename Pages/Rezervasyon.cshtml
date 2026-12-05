@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Masa & Oyun Rezervasyonu";
     var minDate = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
+    int.TryParse(Request.Query["gameId"], out var preselectedGameId);
 
     var timeSlots = new List<TimeSpan>();
     for (var t = new TimeSpan(10, 0, 0); t <= new TimeSpan(23, 30, 0); t = t.Add(TimeSpan.FromMinutes(30)))
@@ -163,7 +164,7 @@
                     </div>
                     <div class="input-group reservation-game-search">
                         <span class="input-group-text"><i class="bi bi-search"></i></span>
-                        <input type="search" id="resGameSearch" class="form-control" placeholder="Oyun ara..." />
+                        <input type="search" id="resGameSearch" class="res-search-input search-bar" placeholder="Bir oyun ara..." />
                     </div>
                 </div>
 
@@ -171,6 +172,10 @@
                     @foreach (var game in Model.Games)
                     {
                         Model.Input.SelectedGameQuantities.TryGetValue(game.BoardGameId, out var currentQty);
+                        if (currentQty == 0 && preselectedGameId == game.BoardGameId && game.AvailableCopiesForSlot > 0)
+                        {
+                            currentQty = 1;
+                        }
                         var isOut = game.AvailableCopiesForSlot <= 0;
                         var hasImg = !string.IsNullOrWhiteSpace(game.ImageUrl);
 
