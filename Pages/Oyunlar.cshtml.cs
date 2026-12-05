@@ -1,5 +1,6 @@
 using Michelangelo_s_Board_Game_Cafe.Data;
 using Michelangelo_s_Board_Game_Cafe.Models;
+using Michelangelo_s_Board_Game_Cafe.Services.Wikipedia;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -9,11 +10,12 @@ namespace Michelangelo_s_Board_Game_Cafe.Pages
     public class OyunlarModel : PageModel
     {
         private readonly CafeDbContext _context;
+        private readonly IWikipediaService _wikipediaService;
 
-
-        public OyunlarModel(CafeDbContext context)
+        public OyunlarModel(CafeDbContext context, IWikipediaService wikipediaService)
         {
             _context = context;
+            _wikipediaService = wikipediaService;
         }
 
 
@@ -43,6 +45,23 @@ namespace Michelangelo_s_Board_Game_Cafe.Pages
 
         public async Task OnGetAsync()
         {
+            var unsynced = await _context.BoardGames
+                .Where(g => string.IsNullOrEmpty(g.WikiPageId))
+                .ToListAsync();
+
+            if (unsynced.Count > 0)
+            {
+                bool anyUpdated = false;
+                foreach (var game in unsynced)
+                {
+                    if (await _wikipediaService.EnrichBoardGameAsync(game, overwriteExisting: false))
+                        anyUpdated = true;
+                }
+
+                if (anyUpdated)
+                    await _context.SaveChangesAsync();
+            }
+
             Categories = await _context.Categories.AsNoTracking().ToListAsync();
 
             IQueryable<BoardGame> query = _context.BoardGames

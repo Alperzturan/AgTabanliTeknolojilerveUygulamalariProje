@@ -137,47 +137,6 @@ namespace Michelangelo_s_Board_Game_Cafe.Migrations
                     b.HasIndex("CategoryId");
 
                     b.ToTable("BoardGames");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            AvailableCopies = 3,
-                            CategoryId = 1,
-                            Description = "Adada kaynak toplayıp ticaret yaparak yerleşim yerleri inşa etme strateji oyunu.",
-                            ImageUrl = "https://upload.wikimedia.org/wikipedia/en/a/a3/Catan-2015-boxart.jpg",
-                            MaxPlayers = 4,
-                            MinPlayers = 3,
-                            PlayTimeMinutes = 90,
-                            Title = "Catan",
-                            TotalCopies = 3
-                        },
-                        new
-                        {
-                            Id = 2,
-                            AvailableCopies = 2,
-                            CategoryId = 2,
-                            Description = "İki casus liderinin kelime ipuçlarıyla takımlarına ajanlarını buldurma oyunu.",
-                            ImageUrl = "https://upload.wikimedia.org/wikipedia/commons/b/b0/Codenames_board_game.jpg",
-                            MaxPlayers = 8,
-                            MinPlayers = 4,
-                            PlayTimeMinutes = 20,
-                            Title = "Codenames",
-                            TotalCopies = 2
-                        },
-                        new
-                        {
-                            Id = 3,
-                            AvailableCopies = 2,
-                            CategoryId = 3,
-                            Description = "Malikanedeki cinayeti, faili, suç aletini ve odayı ilk tahmin eden dedektiflik oyunu.",
-                            ImageUrl = "https://upload.wikimedia.org/wikipedia/commons/4/4c/Cluedo_Clue_pack_logo.png",
-                            MaxPlayers = 6,
-                            MinPlayers = 2,
-                            PlayTimeMinutes = 45,
-                            Title = "Cluedo",
-                            TotalCopies = 2
-                        });
                 });
 
             modelBuilder.Entity("Michelangelo_s_Board_Game_Cafe.Models.CafeTable", b =>
@@ -200,36 +159,6 @@ namespace Michelangelo_s_Board_Game_Cafe.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("CafeTables");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Capacity = 4,
-                            IsActive = true,
-                            TableNumber = 1
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Capacity = 4,
-                            IsActive = true,
-                            TableNumber = 2
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Capacity = 6,
-                            IsActive = true,
-                            TableNumber = 3
-                        },
-                        new
-                        {
-                            Id = 4,
-                            Capacity = 8,
-                            IsActive = true,
-                            TableNumber = 4
-                        });
                 });
 
             modelBuilder.Entity("Michelangelo_s_Board_Game_Cafe.Models.Category", b =>
@@ -250,32 +179,6 @@ namespace Michelangelo_s_Board_Game_Cafe.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Categories");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Description = "Taktik ve derin düşünme gerektiren kutu oyunları.",
-                            Name = "Strateji"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Description = "Kalabalık gruplar için hızlı ve eğlenceli oyunlar.",
-                            Name = "Parti & Eğlence"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Description = "İpuçlarını birleştirip gizemi çözmeye dayalı oyunlar.",
-                            Name = "Dedektiflik & Gizem"
-                        },
-                        new
-                        {
-                            Id = 4,
-                            Description = "Her yaştan oyuncunun keyifle oynayabileceği oyunlar.",
-                            Name = "Aile"
-                        });
                 });
 
             modelBuilder.Entity("Michelangelo_s_Board_Game_Cafe.Models.Reservation", b =>
