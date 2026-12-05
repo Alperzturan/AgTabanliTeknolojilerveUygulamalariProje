@@ -159,7 +159,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const bindTableSelection = () => {
             if (!tablesContainer) return;
             tablesContainer.querySelectorAll(".table-option-card").forEach(card => {
-                card.addEventListener("click", () => {
+                card.addEventListener("click", (e) => {
+                    if (card.classList.contains("disabled")) {
+                        e.preventDefault();
+                        return;
+                    }
                     tablesContainer.querySelectorAll(".table-option-card").forEach(c => c.classList.remove("selected"));
                     card.classList.add("selected");
                     const radio = card.querySelector(".table-radio-input");
@@ -268,12 +272,18 @@ document.addEventListener("DOMContentLoaded", () => {
                                 <small class="text-muted">Farklı bir saat aralığı veya kişi sayısı deneyebilirsiniz.</small>
                             </div>`;
                     } else {
+                        const minCap = Math.min(...data.tables.map(t => t.capacity));
                         tablesContainer.innerHTML = data.tables.map(t => {
-                            const selected = String(t.id) === String(prevSelectedTableId);
+                            const minGuestsReq = Math.floor(t.capacity / 2) + 1;
+                            const isTooLarge = guestsVal * 2 <= t.capacity && t.capacity > minCap;
+                            const selected = !isTooLarge && String(t.id) === String(prevSelectedTableId);
                             return `
-                                <label class="table-option-card ${selected ? "selected" : ""}" data-table-id="${t.id}" data-table-label="Masa ${t.tableNumber} (${t.capacity} kişilik)">
-                                    <input type="radio" name="Input.CafeTableId" value="${t.id}" class="d-none table-radio-input" ${selected ? "checked" : ""} />
-                                    <span class="table-status-dot">Müsait</span>
+                                <label class="table-option-card ${selected ? "selected" : ""} ${isTooLarge ? "disabled" : ""}"
+                                       data-table-id="${t.id}"
+                                       data-table-label="Masa ${t.tableNumber} (${t.capacity} kişilik)"
+                                       title="${isTooLarge ? `Bu masa için en az ${minGuestsReq} kişi gereklidir.` : ""}">
+                                    <input type="radio" name="Input.CafeTableId" value="${t.id}" class="d-none table-radio-input" ${selected ? "checked" : ""} ${isTooLarge ? "disabled" : ""} />
+                                    <span class="table-status-dot ${isTooLarge ? "table-status-disabled" : ""}">${isTooLarge ? `Min ${minGuestsReq} Kişi` : "Müsait"}</span>
                                     <i class="bi bi-table table-icon"></i>
                                     <span class="fw-bold fs-5">Masa ${t.tableNumber}</span>
                                     <span class="text-muted small"><i class="bi bi-people-fill"></i> En fazla ${t.capacity} kişi</span>

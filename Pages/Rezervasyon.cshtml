@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model Michelangelo_s_Board_Game_Cafe.Pages.RezervasyonModel
 @{
     ViewData["Title"] = "Masa & Oyun Rezervasyonu";
@@ -130,16 +130,25 @@
                     }
                     else
                     {
+                        var minTableCapacity = Model.AvailableTables.Min(t => t.Capacity);
                         @foreach (var table in Model.AvailableTables)
                         {
-                            var isSelected = Model.Input.CafeTableId == table.Id;
-                            <label class="table-option-card @(isSelected ? "selected" : "")" data-table-id="@table.Id" data-table-label="Masa @table.TableNumber (@table.Capacity kişilik)">
+                            var minGuestsRequired = (table.Capacity / 2) + 1;
+                            var isTooLarge = Model.Input.GuestCount * 2 <= table.Capacity && table.Capacity > minTableCapacity;
+                            var isSelected = !isTooLarge && Model.Input.CafeTableId == table.Id;
+                            <label class="table-option-card @(isSelected ? "selected" : "") @(isTooLarge ? "disabled" : "")"
+                                   data-table-id="@table.Id"
+                                   data-table-label="Masa @table.TableNumber (@table.Capacity kişilik)"
+                                   title="@(isTooLarge ? $"Bu masa için en az {minGuestsRequired} kişi gereklidir." : "")">
                                 <input type="radio"
                                        name="Input.CafeTableId"
                                        value="@table.Id"
                                        class="d-none table-radio-input"
-                                       checked="@isSelected" />
-                                <span class="table-status-dot">Müsait</span>
+                                       checked="@isSelected"
+                                       disabled="@isTooLarge" />
+                                <span class="table-status-dot @(isTooLarge ? "table-status-disabled" : "")">
+                                    @(isTooLarge ? $"Min {minGuestsRequired} Kişi" : "Müsait")
+                                </span>
                                 <i class="bi bi-table table-icon"></i>
                                 <span class="fw-bold fs-5">Masa @table.TableNumber</span>
                                 <span class="text-muted small">
