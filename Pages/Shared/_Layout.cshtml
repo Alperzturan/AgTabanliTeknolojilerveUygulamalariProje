@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Identity
 @using Michelangelo_s_Board_Game_Cafe.Models
 @inject UserManager<AppUser> UserManager
 
@@ -58,12 +58,6 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-page="/Rezervasyon">Rezervasyon</a>
                         </li>
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-page="/Rezervasyonlarim">Rezervasyonlarım</a>
-                            </li>
-                        }
                     </ul>
                      <!--Login Sonrası Butonlar Değişir-->    
                         <div>
