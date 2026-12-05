@@ -123,7 +123,9 @@
                 }
 
                 <div class="d-flex flex-wrap align-items-center gap-2 mt-auto pt-2">
-                    <a class="btn-color-detail btn-shape m-0 px-3 text-decoration-none d-inline-flex align-items-center gap-2" asp-page="/Rezervasyon">
+                    <a class="btn-color-detail btn-shape m-0 px-3 text-decoration-none d-inline-flex align-items-center gap-2"
+                       asp-page="/Rezervasyon"
+                       asp-route-gameId="@game.Id">
                         <i class="bi bi-calendar-check"></i> Masa Rezerve Et
                     </a>
                     <a class="btn-color-detail btn-shape m-0 px-3 text-decoration-none d-inline-flex align-items-center gap-2" asp-page="/Oyunlar">
