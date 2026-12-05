@@ -1,7 +1,159 @@
 @page
+@using Michelangelo_s_Board_Game_Cafe.Models
 @model Michelangelo_s_Board_Game_Cafe.Pages.RezervasyonlarimModel
 @{
     ViewData["Title"] = "Rezervasyonlarım";
+
+    var totalCount = Model.Reservations.Count;
+    var pendingCount = Model.Reservations.Count(r => r.Status == ReservationStatus.Pending);
+    var approvedCount = Model.Reservations.Count(r => r.Status == ReservationStatus.Approved);
+    var closedCount = Model.Reservations.Count(r => r.Status == ReservationStatus.Cancelled || r.Status == ReservationStatus.Completed);
 }
 
-<h1>Rezervasyonlarım</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 my-4">
+    <div>
+        <h1 class="fw-bold mb-1">Rezervasyonlarım</h1>
+        <p class="text-muted mb-0">Aktif ve geçmiş masa rezervasyonlarınızı buradan takip edebilir, gerekirse iptal edebilirsiniz.</p>
+    </div>
+    <a asp-page="/Rezervasyon" class="btn-shape btn-color-detail text-decoration-none px-3 py-2 d-inline-flex align-items-center gap-2">
+        <i class="bi bi-plus-circle"></i> Yeni Rezervasyon
+    </a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@Model.StatusMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+
+@if (totalCount > 0)
+{
+    <div class="my-res-stats mb-4">
+        <div class="my-res-stat-card">
+            <span class="detail-stat-label">Toplam</span>
+            <strong class="fs-4">@totalCount</strong>
+        </div>
+        <div class="my-res-stat-card">
+            <span class="detail-stat-label">Onay Bekleyen</span>
+            <strong class="fs-4 text-warning">@pendingCount</strong>
+        </div>
+        <div class="my-res-stat-card">
+            <span class="detail-stat-label">Onaylanan</span>
+            <strong class="fs-4 text-success">@approvedCount</strong>
+        </div>
+        <div class="my-res-stat-card">
+            <span class="detail-stat-label">Geçmiş / İptal</span>
+            <strong class="fs-4 text-secondary">@closedCount</strong>
+        </div>
+    </div>
+
+    <div class="my-res-list">
+        @foreach (var res in Model.Reservations)
+        {
+            var (statusText, statusClass, statusIcon) = res.Status switch
+            {
+                ReservationStatus.Pending => ("Onay Bekliyor", "status-pending", "bi-hourglass-split"),
+                ReservationStatus.Approved => ("Onaylandı", "status-approved", "bi-check-circle-fill"),
+                ReservationStatus.Cancelled => ("İptal Edildi", "status-cancelled", "bi-x-circle-fill"),
+                ReservationStatus.Completed => ("Tamamlandı", "status-completed", "bi-flag-fill"),
+                _ => (res.Status.ToString(), "status-completed", "bi-info-circle")
+            };
+
+            bool canCancel = res.Status == ReservationStatus.Pending || res.Status == ReservationStatus.Approved;
+
+            <article class="my-res-card @(res.Status == ReservationStatus.Cancelled ? "my-res-card-muted" : "")">
+                <div class="my-res-card-header">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="my-res-date-pill">
+                            <i class="bi bi-calendar-event"></i> @res.ReservationDate.ToString("dd.MM.yyyy")
+                        </span>
+                        <span class="my-res-time-pill">
+                            <i class="bi bi-clock"></i> @res.StartTime.ToString(@"hh\:mm") – @res.EndTime.ToString(@"hh\:mm")
+                        </span>
+                    </div>
+                    <span class="res-status-badge @statusClass">
+                        <i class="bi @statusIcon"></i> @statusText
+                    </span>
+                </div>
+
+                <div class="my-res-card-body">
+                    <div class="my-res-meta">
+                        <span>
+                            <i class="bi bi-table text-warning"></i>
+                            <strong>Masa @(res.CafeTable?.TableNumber.ToString() ?? "-")</strong>
+                            @if (res.CafeTable != null)
+                            {
+                                <small class="text-muted">(@res.CafeTable.Capacity kişilik)</small>
+                            }
+                        </span>
+                        <span>
+                            <i class="bi bi-people-fill text-warning"></i>
+                            <strong>@res.GuestCount Kişi</strong>
+                        </span>
+                    </div>
+
+                    @if (res.ReservationGames != null && res.ReservationGames.Count > 0)
+                    {
+                        <div class="mt-3">
+                            <div class="small fw-semibold text-muted mb-1">
+                                <i class="bi bi-dice-5-fill text-warning"></i> Seçilen Kutu Oyunları
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach (var rg in res.ReservationGames)
+                                {
+                                    <a asp-page="/OyunDetay"
+                                       asp-route-id="@rg.BoardGameId"
+                                       class="my-res-game-chip text-decoration-none">
+                                        @(rg.BoardGame?.Title ?? $"Oyun #{rg.BoardGameId}")
+                                        <span class="chip-qty">×@rg.Quantity</span>
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="small text-muted fst-italic mt-3">
+                            Bu rezervasyona özel kutu oyunu eklenmemiş.
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(res.Notes))
+                    {
+                        <div class="my-res-note mt-3">
+                            <i class="bi bi-chat-left-text text-warning me-1"></i>
+                            <span>@res.Notes</span>
+                        </div>
+                    }
+                </div>
+
+                @if (canCancel)
+                {
+                    <div class="my-res-card-footer">
+                        <form method="post"
+                              asp-page-handler="Cancel"
+                              asp-route-id="@res.Id"
+                              onsubmit="return confirm('Bu rezervasyonu iptal etmek istediğinize emin misiniz?');">
+                            <button type="submit" class="btn-shape btn-color-profile m-0 px-3 py-1 d-inline-flex align-items-center gap-1">
+                                <i class="bi bi-x-circle"></i> Rezervasyonu İptal Et
+                            </button>
+                        </form>
+                    </div>
+                }
+            </article>
+        }
+    </div>
+}
+else
+{
+    <div class="empty-catalog-box">
+        <i class="bi bi-calendar2-plus fs-1 text-warning"></i>
+        <h4 class="fw-bold mt-2 mb-1">Henüz bir rezervasyonunuz yok</h4>
+        <p class="text-muted mb-3">Müsait masaları ve kutu oyunlarını inceleyip hemen ilk rezervasyonunuzu oluşturabilirsiniz.</p>
+        <a asp-page="/Rezervasyon" class="btn-shape btn-color-detail text-decoration-none px-3 py-2 d-inline-flex align-items-center gap-2">
+            <i class="bi bi-calendar-check"></i> İlk Rezervasyonunu Oluştur
+        </a>
+    </div>
+}

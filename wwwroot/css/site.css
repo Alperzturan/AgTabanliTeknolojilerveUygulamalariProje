@@ -762,6 +762,148 @@ body {
   font-weight: 600;
 }
 
+/* ===== Rezervasyonlarım Ekranı ===== */
+.my-res-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.my-res-stat-card {
+  background-color: #FFFFFF;
+  color: #2B1E16;
+  border: 2px solid #2B1E16;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.my-res-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.my-res-card {
+  background-color: #FFFFFF;
+  color: #2B1E16;
+  border: 3px solid #2B1E16;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.my-res-card-muted {
+  opacity: 0.78;
+}
+
+.my-res-card-header {
+  background-color: #FAF6F0;
+  border-bottom: 2px solid #e5ddd3;
+  padding: 12px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.my-res-date-pill,
+.my-res-time-pill {
+  background-color: #FFFFFF;
+  border: 1px solid #2B1E16;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.res-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.status-pending {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.status-approved {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.status-cancelled {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.status-completed {
+  background-color: #e5e7eb;
+  color: #374151;
+}
+
+.my-res-card-body {
+  padding: 16px 18px;
+}
+
+.my-res-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 1rem;
+}
+
+.my-res-game-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #FAF6F0;
+  color: #2B1E16;
+  border: 1px solid #2B1E16;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.my-res-game-chip:hover {
+  background-color: #D97706;
+  border-color: #D97706;
+  color: #FFFFFF;
+  transition: 0.15s ease;
+}
+
+.my-res-game-chip .chip-qty {
+  background-color: #2B1E16;
+  color: #FAF6F0;
+  border-radius: 999px;
+  padding: 0 7px;
+  font-size: 0.75rem;
+}
+
+.my-res-note {
+  background-color: #FAF6F0;
+  border-left: 4px solid #D97706;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+}
+
+.my-res-card-footer {
+  border-top: 1px solid #e5ddd3;
+  padding: 10px 18px;
+  display: flex;
+  justify-content: flex-end;
+}
+
 .list-items-shape-games {
   margin: 0;
   padding: 0; 
@@ -872,5 +1014,9 @@ body {
     .reservation-game-search {
         max-width: 100%;
         width: 100%;
+    }
+
+    .my-res-stats {
+        grid-template-columns: repeat(2, 1fr);
     }
 }
