@@ -484,6 +484,284 @@ body {
   transition: 0.2s ease;
 }
 
+/* ===== Rezervasyon Oluşturma Ekranı ===== */
+.reservation-layout {
+  display: grid;
+  grid-template-columns: 1fr 330px;
+  gap: 24px;
+  align-items: start;
+}
+
+.reservation-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.reservation-section {
+  background-color: #FFFFFF;
+  color: #2B1E16;
+  border: 3px solid #2B1E16;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.reservation-section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.step-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: #D97706;
+  color: #FFFFFF;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.availability-spinner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #6b5748;
+  font-weight: 600;
+}
+
+.table-selection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+}
+
+.table-option-card {
+  position: relative;
+  background-color: #FAF6F0;
+  border: 2px solid #2B1E16;
+  border-radius: 12px;
+  padding: 18px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.table-option-card:hover {
+  transform: translateY(-3px);
+  border-color: #D97706;
+}
+
+.table-option-card.selected {
+  background-color: #fff7ed;
+  border: 3px solid #D97706;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
+}
+
+.table-status-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background-color: #dcfce7;
+  color: #166534;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.table-icon {
+  font-size: 2rem;
+  color: #D97706;
+  margin-top: 6px;
+}
+
+.empty-slot-box {
+  grid-column: 1 / -1;
+  background-color: #FAF6F0;
+  border: 2px dashed #2B1E16;
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  color: #2B1E16;
+}
+
+.empty-slot-box i {
+  font-size: 2rem;
+  color: #D97706;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.reservation-game-search {
+  max-width: 240px;
+}
+
+.reservation-games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.res-game-card {
+  display: flex;
+  gap: 12px;
+  background-color: #FAF6F0;
+  border: 2px solid #e5ddd3;
+  border-radius: 10px;
+  padding: 10px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.res-game-card.selected {
+  background-color: #fff7ed;
+  border-color: #D97706;
+}
+
+.res-game-card.out-of-stock {
+  opacity: 0.65;
+}
+
+.res-game-thumb {
+  width: 64px;
+  height: 76px;
+  border-radius: 8px;
+  background-color: #FFFFFF;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.res-game-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.res-game-thumb-fallback {
+  color: #D97706;
+  font-size: 1.6rem;
+}
+
+.res-game-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.res-game-title {
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.res-cat-tag {
+  background-color: #2B1E16;
+  color: #FAF6F0;
+  font-size: 0.7rem;
+  padding: 1px 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #2B1E16;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #FFFFFF;
+}
+
+.qty-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background-color: #FAF6F0;
+  color: #2B1E16;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qty-btn:hover:not(:disabled) {
+  background-color: #D97706;
+  color: #FFFFFF;
+}
+
+.qty-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.qty-input {
+  width: 32px;
+  height: 28px;
+  border: none;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  background-color: #FFFFFF;
+  color: #2B1E16;
+}
+
+.reservation-summary-col {
+  position: sticky;
+  top: 20px;
+}
+
+.reservation-summary-card {
+  background-color: #FFFFFF;
+  color: #2B1E16;
+  border: 3px solid #2B1E16;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.summary-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.summary-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
+.summary-game-chip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #FAF6F0;
+  border: 1px solid #e5ddd3;
+  border-radius: 8px;
+  padding: 4px 10px;
+  margin-bottom: 6px;
+  color: #2B1E16;
+  font-weight: 600;
+}
+
 .list-items-shape-games {
   margin: 0;
   padding: 0; 
@@ -581,5 +859,18 @@ body {
 
     .detail-stats-grid {
         grid-template-columns: 1fr;
+    }
+
+    .reservation-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .reservation-summary-col {
+        position: static;
+    }
+
+    .reservation-game-search {
+        max-width: 100%;
+        width: 100%;
     }
 }

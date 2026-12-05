@@ -1,19 +1,295 @@
 ﻿@page
 @model Michelangelo_s_Board_Game_Cafe.Pages.RezervasyonModel
 @{
-    ViewData["Title"] = "Rezervasyon";
+    ViewData["Title"] = "Masa & Oyun Rezervasyonu";
+    var minDate = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
+
+    var timeSlots = new List<TimeSpan>();
+    for (var t = new TimeSpan(10, 0, 0); t <= new TimeSpan(23, 30, 0); t = t.Add(TimeSpan.FromMinutes(30)))
+    {
+        timeSlots.Add(t);
+    }
 }
 
-<h1 class="
-    d-flex
-    justify-content-center">Masa Listesi</h1>
-
-<div class="game-cards">
-    <p class="badge-pos">durum</p>
-    <p class="d-flex justify-content-center">masa ismi</p>
-    <div>
-        <ul>
-            <li>kapasite</li>
-        </ul>
-    </div>
+<div class="reservation-header text-center my-4">
+    <h1 class="fw-bold mb-1">Masa &amp; Oyun Rezervasyonu</h1>
+    <p class="text-muted mb-0">Tarih, saat ve kişi sayısını seçerek müsait masaları ve kutu oyunlarını anlık görüntüleyin.</p>
 </div>
+
+@if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@Model.StatusMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+
+<form id="reservationForm" method="post" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <div class="reservation-layout">
+        <div class="reservation-main">
+            <!-- 1. Tarih, Saat ve Kişi Sayısı -->
+            <section class="reservation-section">
+                <div class="reservation-section-header">
+                    <span class="step-badge">1</span>
+                    <div>
+                        <h4 class="fw-bold mb-0">Tarih, Saat ve Kişi Sayısı</h4>
+                        <small class="text-muted">Çalışma saatleri: 10:00 – 23:30</small>
+                    </div>
+                </div>
+
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6 col-lg-3">
+                        <label asp-for="Input.ReservationDate" class="form-label fw-semibold">
+                            <i class="bi bi-calendar-event text-warning"></i> Tarih
+                        </label>
+                        <input asp-for="Input.ReservationDate"
+                               type="date"
+                               min="@minDate"
+                               class="form-control reservation-trigger"
+                               id="resDate" />
+                        <span asp-validation-for="Input.ReservationDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <label asp-for="Input.StartTime" class="form-label fw-semibold">
+                            <i class="bi bi-clock text-warning"></i> Başlangıç
+                        </label>
+                        <select asp-for="Input.StartTime" class="form-select reservation-trigger" id="resStartTime">
+                            @foreach (var slot in timeSlots.Where(s => s < new TimeSpan(23, 30, 0)))
+                            {
+                                var val = slot.ToString(@"hh\:mm\:ss");
+                                var label = slot.ToString(@"hh\:mm");
+                                <option value="@val" selected="@(Model.Input.StartTime == slot)">@label</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Input.StartTime" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <label asp-for="Input.EndTime" class="form-label fw-semibold">
+                            <i class="bi bi-clock-history text-warning"></i> Bitiş
+                        </label>
+                        <select asp-for="Input.EndTime" class="form-select reservation-trigger" id="resEndTime">
+                            @foreach (var slot in timeSlots.Where(s => s > new TimeSpan(10, 0, 0)))
+                            {
+                                var val = slot.ToString(@"hh\:mm\:ss");
+                                var label = slot.ToString(@"hh\:mm");
+                                <option value="@val" selected="@(Model.Input.EndTime == slot)">@label</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Input.EndTime" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <label asp-for="Input.GuestCount" class="form-label fw-semibold">
+                            <i class="bi bi-people-fill text-warning"></i> Kişi Sayısı
+                        </label>
+                        <input asp-for="Input.GuestCount"
+                               type="number"
+                               min="1"
+                               max="20"
+                               class="form-control reservation-trigger"
+                               id="resGuestCount" />
+                        <span asp-validation-for="Input.GuestCount" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div id="slotValidationAlert" class="alert alert-warning mt-3 mb-0 py-2 d-none" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                    <span id="slotValidationText"></span>
+                </div>
+            </section>
+
+            <!-- 2. Müsait Masa Seçimi -->
+            <section class="reservation-section">
+                <div class="reservation-section-header justify-content-between flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="step-badge">2</span>
+                        <div>
+                            <h4 class="fw-bold mb-0">Müsait Masa Seçimi</h4>
+                            <small class="text-muted">Seçtiğiniz saat ve kişi sayısına uygun masalar</small>
+                        </div>
+                    </div>
+                    <span id="availabilityLoading" class="availability-spinner d-none">
+                        <span class="spinner-border spinner-border-sm text-warning" role="status"></span>
+                        Müsaitlik kontrol ediliyor...
+                    </span>
+                </div>
+
+                <div id="tablesContainer" class="table-selection-grid mt-3">
+                    @if (Model.AvailableTables.Count == 0)
+                    {
+                        <div class="empty-slot-box">
+                            <i class="bi bi-calendar-x"></i>
+                            <p class="mb-0 fw-semibold">Seçilen tarih, saat ve kişi sayısı için müsait masa bulunamadı.</p>
+                            <small class="text-muted">Farklı bir saat aralığı veya kişi sayısı deneyebilirsiniz.</small>
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (var table in Model.AvailableTables)
+                        {
+                            var isSelected = Model.Input.CafeTableId == table.Id;
+                            <label class="table-option-card @(isSelected ? "selected" : "")" data-table-id="@table.Id" data-table-label="Masa @table.TableNumber (@table.Capacity kişilik)">
+                                <input type="radio"
+                                       name="Input.CafeTableId"
+                                       value="@table.Id"
+                                       class="d-none table-radio-input"
+                                       checked="@isSelected" />
+                                <span class="table-status-dot">Müsait</span>
+                                <i class="bi bi-table table-icon"></i>
+                                <span class="fw-bold fs-5">Masa @table.TableNumber</span>
+                                <span class="text-muted small">
+                                    <i class="bi bi-people-fill"></i> En fazla @table.Capacity kişi
+                                </span>
+                            </label>
+                        }
+                    }
+                </div>
+                <span asp-validation-for="Input.CafeTableId" class="text-danger small d-block mt-2"></span>
+            </section>
+
+            <!-- 3. Kutu Oyunu Seçimi (Opsiyonel) -->
+            <section class="reservation-section">
+                <div class="reservation-section-header justify-content-between flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="step-badge">3</span>
+                        <div>
+                            <h4 class="fw-bold mb-0">Kutu Oyunu Ekle <span class="fw-normal text-muted fs-6">(İsteğe bağlı)</span></h4>
+                            <small class="text-muted">Seçilen saat aralığında stokta müsait olan oyunları masanıza ayırabilirsiniz.</small>
+                        </div>
+                    </div>
+                    <div class="input-group reservation-game-search">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="search" id="resGameSearch" class="form-control" placeholder="Oyun ara..." />
+                    </div>
+                </div>
+
+                <div id="gamesContainer" class="reservation-games-grid mt-3">
+                    @foreach (var game in Model.Games)
+                    {
+                        Model.Input.SelectedGameQuantities.TryGetValue(game.BoardGameId, out var currentQty);
+                        var isOut = game.AvailableCopiesForSlot <= 0;
+                        var hasImg = !string.IsNullOrWhiteSpace(game.ImageUrl);
+
+                        <div class="res-game-card @(currentQty > 0 ? "selected" : "") @(isOut ? "out-of-stock" : "")"
+                             data-game-id="@game.BoardGameId"
+                             data-game-title="@game.Title.ToLower()"
+                             data-game-display-title="@game.Title"
+                             data-max-available="@game.AvailableCopiesForSlot">
+                            <div class="res-game-thumb">
+                                @if (hasImg)
+                                {
+                                    <img src="@game.ImageUrl"
+                                         alt="@game.Title"
+                                         loading="lazy"
+                                         onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');" />
+                                }
+                                <div class="res-game-thumb-fallback @(hasImg ? "d-none" : "")">
+                                    <i class="bi bi-dice-5-fill"></i>
+                                </div>
+                            </div>
+
+                            <div class="res-game-info">
+                                <div class="d-flex justify-content-between align-items-start gap-1">
+                                    <strong class="res-game-title" title="@game.Title">@game.Title</strong>
+                                    @if (!string.IsNullOrWhiteSpace(game.CategoryName))
+                                    {
+                                        <span class="res-cat-tag">@game.CategoryName</span>
+                                    }
+                                </div>
+                                <div class="small text-muted mt-1">
+                                    <span><i class="bi bi-people-fill"></i> @game.MinPlayers-@game.MaxPlayers</span>
+                                    <span class="ms-2"><i class="bi bi-clock"></i> @game.PlayTimeMinutes dk</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                    <span class="stock-pill res-game-stock-badge @(isOut ? "stock-out" : "stock-available")">
+                                        @(isOut ? "Bu saatte dolu" : $"Müsait: {game.AvailableCopiesForSlot}/{game.TotalCopies}")
+                                    </span>
+
+                                    <div class="qty-stepper">
+                                        <button type="button" class="qty-btn js-qty-dec" aria-label="Azalt" disabled="@(currentQty <= 0)">−</button>
+                                        <input type="number"
+                                               name="Input.SelectedGameQuantities[@game.BoardGameId]"
+                                               value="@currentQty"
+                                               min="0"
+                                               max="@game.AvailableCopiesForSlot"
+                                               class="qty-input"
+                                               readonly />
+                                        <button type="button" class="qty-btn js-qty-inc" aria-label="Artır" disabled="@(isOut || currentQty >= game.AvailableCopiesForSlot)">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </section>
+
+            <!-- 4. Notlar -->
+            <section class="reservation-section">
+                <div class="reservation-section-header">
+                    <span class="step-badge">4</span>
+                    <div>
+                        <h4 class="fw-bold mb-0">Ek Notlar <span class="fw-normal text-muted fs-6">(İsteğe bağlı)</span></h4>
+                        <small class="text-muted">Doğum günü, özel masa isteği veya oyun kurulumu notunuz varsa yazabilirsiniz.</small>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <textarea asp-for="Input.Notes"
+                              class="form-control"
+                              rows="3"
+                              maxlength="500"
+                              placeholder="Örn: Pencere kenarı masa tercih ederiz..."></textarea>
+                    <span asp-validation-for="Input.Notes" class="text-danger small"></span>
+                </div>
+            </section>
+        </div>
+
+        <!-- Sağ Sütun: Canlı Rezervasyon Özeti -->
+        <aside class="reservation-summary-col">
+            <div class="reservation-summary-card">
+                <h4 class="fw-bold border-bottom pb-2 mb-3">
+                    <i class="bi bi-receipt-cutoff text-warning"></i> Rezervasyon Özeti
+                </h4>
+
+                <ul class="summary-list">
+                    <li>
+                        <span class="text-muted">Tarih</span>
+                        <strong id="summaryDate">@Model.Input.ReservationDate.ToString("dd.MM.yyyy")</strong>
+                    </li>
+                    <li>
+                        <span class="text-muted">Saat Aralığı</span>
+                        <strong id="summaryTime">@Model.Input.StartTime.ToString(@"hh\:mm") – @Model.Input.EndTime.ToString(@"hh\:mm")</strong>
+                    </li>
+                    <li>
+                        <span class="text-muted">Kişi Sayısı</span>
+                        <strong id="summaryGuests">@Model.Input.GuestCount Kişi</strong>
+                    </li>
+                    <li>
+                        <span class="text-muted">Seçilen Masa</span>
+                        <strong id="summaryTable">Henüz seçilmedi</strong>
+                    </li>
+                </ul>
+
+                <div class="border-top pt-3 mt-3">
+                    <div class="fw-semibold mb-2">Seçilen Oyunlar</div>
+                    <div id="summaryGames" class="small text-muted">Oyun seçilmedi (isteğe bağlı)</div>
+                </div>
+
+                <button type="submit" class="btn-shape btn-color-detail w-100 mt-4 py-2 fw-bold fs-6">
+                    <i class="bi bi-calendar-check me-1"></i> Rezervasyonu Tamamla
+                </button>
+                <a asp-page="/Rezervasyonlarim" class="btn-clear-filters w-100 justify-content-center mt-2 text-decoration-none">
+                    <i class="bi bi-list-ul"></i> Rezervasyonlarıma Git
+                </a>
+            </div>
+        </aside>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
