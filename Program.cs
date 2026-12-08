@@ -5,8 +5,10 @@ using Michelangelo_s_Board_Game_Cafe.Services.Reservation;
 using Michelangelo_s_Board_Game_Cafe.Services.Translation;
 using Michelangelo_s_Board_Game_Cafe.Services.Wikipedia;
 
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 
 using dotenv.net;
 DotEnv.Load(); 
@@ -17,6 +19,21 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Michelangelo's Board Game Cafe API",
+        Version = "v1",
+        Description = "BoardGames ve Reservations varlıkları için tam CRUD RESTful Web API."
+    });
+});
 builder.Services.AddScoped<IReservationService, ReservationService>();
 
 builder.Services.AddHttpClient<ITranslationService, MyMemoryTranslationService>(client =>
@@ -63,7 +80,16 @@ builder.Services.ConfigureApplicationCookie(options =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Michelangelo Cafe API v1");
+        options.RoutePrefix = "swagger";
+    });
+}
+else
 {
     app.UseExceptionHandler("/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
@@ -84,6 +110,7 @@ app.UseAuthorization();
 app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
+app.MapControllers();
 
 await DbInitializer.SeedAsync(app.Services);
 
