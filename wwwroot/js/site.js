@@ -1,3 +1,39 @@
+// ===== Dinamik Toast Bildirim Yardımcısı =====
+window.showCafeToast = (message, type = "info", durationMs = 4000) => {
+    const container = document.getElementById("cafeToastContainer");
+    if (!container || !message) return;
+
+    const iconMap = {
+        success: "bi-check-circle-fill",
+        error: "bi-exclamation-octagon-fill",
+        warning: "bi-exclamation-triangle-fill",
+        info: "bi-info-circle-fill"
+    };
+
+    const toast = document.createElement("div");
+    toast.className = `cafe-toast cafe-toast-${type}`;
+    toast.setAttribute("role", "status");
+    toast.innerHTML = `
+        <i class="bi ${iconMap[type] || iconMap.info} cafe-toast-icon"></i>
+        <div class="cafe-toast-body"></div>
+        <button type="button" class="cafe-toast-close" aria-label="Kapat">&times;</button>
+    `;
+    toast.querySelector(".cafe-toast-body").textContent = message;
+
+    const dismiss = () => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 250);
+    };
+
+    toast.querySelector(".cafe-toast-close").addEventListener("click", dismiss);
+    container.appendChild(toast);
+
+    requestAnimationFrame(() => toast.classList.add("show"));
+    if (durationMs > 0) {
+        setTimeout(dismiss, durationMs);
+    }
+};
+
 document.addEventListener("DOMContentLoaded", () => {
     const searchInput = document.querySelector("input[type=search]");
     const checkboxes = document.querySelectorAll(".filter");
@@ -324,4 +360,119 @@ document.addEventListener("DOMContentLoaded", () => {
         bindTableSelection();
         updateSummary();
     }
+
+    // ===== Rezervasyonlarım: API ile Dinamik İptal & Not Güncelleme =====
+    const cancelForms = document.querySelectorAll(".js-api-cancel-form");
+    cancelForms.forEach(form => {
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!confirm("Bu rezervasyonu iptal etmek istediğinize emin misiniz?")) return;
+
+            const reservationId = form.dataset.reservationId;
+            const card = form.closest(".my-res-card");
+            const submitBtn = form.querySelector("button[type=submit]");
+            if (submitBtn) submitBtn.disabled = true;
+
+            try {
+                const response = await fetch(`/api/Reservations/${reservationId}`, {
+                    method: "DELETE",
+                    headers: { "Accept": "application/json" }
+                });
+                const payload = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    window.showCafeToast(payload.message || "Rezervasyon iptal edilemedi.", "error");
+                    if (submitBtn) submitBtn.disabled = false;
+                    return;
+                }
+
+                if (card) {
+                    const prevStatus = card.dataset.reservationStatus;
+                    card.dataset.reservationStatus = "Cancelled";
+                    card.classList.add("my-res-card-muted");
+
+                    const badge = card.querySelector(".js-res-status-badge");
+                    if (badge) {
+                        badge.className = "res-status-badge status-cancelled js-res-status-badge";
+                        badge.innerHTML = '<i class="bi bi-x-circle-fill"></i> İptal Edildi';
+                    }
+
+                    const actions = card.querySelector(".js-res-actions");
+                    if (actions) actions.remove();
+                    const editor = card.querySelector(".js-res-note-editor");
+                    if (editor) editor.remove();
+
+                    const statPending = document.getElementById("statPending");
+                    const statApproved = document.getElementById("statApproved");
+                    const statClosed = document.getElementById("statClosed");
+                    if (prevStatus === "Pending" && statPending) {
+                        statPending.textContent = String(Math.max(0, parseInt(statPending.textContent || "0", 10) - 1));
+                    } else if (prevStatus === "Approved" && statApproved) {
+                        statApproved.textContent = String(Math.max(0, parseInt(statApproved.textContent || "0", 10) - 1));
+                    }
+                    if (statClosed) {
+                        statClosed.textContent = String(parseInt(statClosed.textContent || "0", 10) + 1);
+                    }
+                }
+
+                window.showCafeToast(payload.message || "Rezervasyonunuz iptal edildi.", "success");
+            } catch {
+                window.showCafeToast("Sunucuya bağlanılamadı. Lütfen tekrar deneyin.", "error");
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        });
+    });
+
+    document.querySelectorAll(".my-res-card").forEach(card => {
+        const editToggle = card.querySelector(".js-note-edit-toggle");
+        const editor = card.querySelector(".js-res-note-editor");
+        const cancelBtn = card.querySelector(".js-note-cancel");
+        const saveBtn = card.querySelector(".js-note-save");
+        const input = card.querySelector(".js-res-note-input");
+        const noteBox = card.querySelector(".js-res-note-box");
+        const noteText = card.querySelector(".js-res-note-text");
+
+        if (!editToggle || !editor || !saveBtn || !input) return;
+
+        editToggle.addEventListener("click", () => {
+            editor.classList.toggle("d-none");
+            if (!editor.classList.contains("d-none")) input.focus();
+        });
+
+        if (cancelBtn) {
+            cancelBtn.addEventListener("click", () => editor.classList.add("d-none"));
+        }
+
+        saveBtn.addEventListener("click", async () => {
+            const reservationId = card.dataset.reservationId;
+            saveBtn.disabled = true;
+
+            try {
+                const response = await fetch(`/api/Reservations/${reservationId}`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify({ notes: input.value.trim() })
+                });
+                const payload = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    window.showCafeToast(payload.message || "Not güncellenemedi.", "error");
+                    return;
+                }
+
+                const updatedNote = (payload.notes || "").trim();
+                if (noteText) noteText.textContent = updatedNote;
+                if (noteBox) noteBox.classList.toggle("d-none", updatedNote.length === 0);
+                editor.classList.add("d-none");
+                window.showCafeToast("Rezervasyon notunuz güncellendi.", "success");
+            } catch {
+                window.showCafeToast("Sunucuya bağlanılamadı. Lütfen tekrar deneyin.", "error");
+            } finally {
+                saveBtn.disabled = false;
+            }
+        });
+    });
 });

@@ -937,7 +937,81 @@ body {
   border-top: 1px solid #e5ddd3;
   padding: 10px 18px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  align-items: center;
+}
+
+/* ===== Dinamik Toast Bildirimleri ===== */
+.cafe-toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1080;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 360px;
+  width: calc(100vw - 32px);
+  pointer-events: none;
+}
+
+.cafe-toast {
+  pointer-events: auto;
+  background-color: #FFFFFF;
+  color: #2B1E16;
+  border: 2px solid #2B1E16;
+  border-left: 6px solid #D97706;
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-shadow: 0 8px 24px rgba(43, 30, 22, 0.18);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.cafe-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cafe-toast-success { border-left-color: #16a34a; }
+.cafe-toast-error { border-left-color: #dc2626; }
+.cafe-toast-warning { border-left-color: #D97706; }
+.cafe-toast-info { border-left-color: #2563eb; }
+
+.cafe-toast-icon {
+  font-size: 1.2rem;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.cafe-toast-success .cafe-toast-icon { color: #16a34a; }
+.cafe-toast-error .cafe-toast-icon { color: #dc2626; }
+.cafe-toast-warning .cafe-toast-icon { color: #D97706; }
+.cafe-toast-info .cafe-toast-icon { color: #2563eb; }
+
+.cafe-toast-body {
+  flex: 1;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.cafe-toast-close {
+  background: none;
+  border: none;
+  color: #6b5748;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.cafe-toast-close:hover {
+  color: #2B1E16;
 }
 
 .list-items-shape-games {

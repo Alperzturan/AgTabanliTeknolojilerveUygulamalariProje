@@ -33,19 +33,19 @@
     <div class="my-res-stats mb-4">
         <div class="my-res-stat-card">
             <span class="detail-stat-label">Toplam</span>
-            <strong class="fs-4">@totalCount</strong>
+            <strong class="fs-4" id="statTotal">@totalCount</strong>
         </div>
         <div class="my-res-stat-card">
             <span class="detail-stat-label">Onay Bekleyen</span>
-            <strong class="fs-4 text-warning">@pendingCount</strong>
+            <strong class="fs-4 text-warning" id="statPending">@pendingCount</strong>
         </div>
         <div class="my-res-stat-card">
             <span class="detail-stat-label">Onaylanan</span>
-            <strong class="fs-4 text-success">@approvedCount</strong>
+            <strong class="fs-4 text-success" id="statApproved">@approvedCount</strong>
         </div>
         <div class="my-res-stat-card">
             <span class="detail-stat-label">Geçmiş / İptal</span>
-            <strong class="fs-4 text-secondary">@closedCount</strong>
+            <strong class="fs-4 text-secondary" id="statClosed">@closedCount</strong>
         </div>
     </div>
 
@@ -63,7 +63,9 @@
 
             bool canCancel = res.Status == ReservationStatus.Pending || res.Status == ReservationStatus.Approved;
 
-            <article class="my-res-card @(res.Status == ReservationStatus.Cancelled ? "my-res-card-muted" : "")">
+            <article class="my-res-card @(res.Status == ReservationStatus.Cancelled ? "my-res-card-muted" : "")"
+                     data-reservation-id="@res.Id"
+                     data-reservation-status="@res.Status">
                 <div class="my-res-card-header">
                     <div class="d-flex flex-wrap align-items-center gap-2">
                         <span class="my-res-date-pill">
@@ -73,7 +75,7 @@
                             <i class="bi bi-clock"></i> @res.StartTime.ToString(@"hh\:mm") – @res.EndTime.ToString(@"hh\:mm")
                         </span>
                     </div>
-                    <span class="res-status-badge @statusClass">
+                    <span class="res-status-badge @statusClass js-res-status-badge">
                         <i class="bi @statusIcon"></i> @statusText
                     </span>
                 </div>
@@ -120,22 +122,41 @@
                         </div>
                     }
 
-                    @if (!string.IsNullOrWhiteSpace(res.Notes))
+                    <div class="my-res-note mt-3 @(string.IsNullOrWhiteSpace(res.Notes) ? "d-none" : "") js-res-note-box">
+                        <i class="bi bi-chat-left-text text-warning me-1"></i>
+                        <span class="js-res-note-text">@res.Notes</span>
+                    </div>
+
+                    @if (canCancel)
                     {
-                        <div class="my-res-note mt-3">
-                            <i class="bi bi-chat-left-text text-warning me-1"></i>
-                            <span>@res.Notes</span>
+                        <div class="mt-3 d-none js-res-note-editor">
+                            <div class="d-flex flex-column gap-2">
+                                <textarea class="form-control form-control-sm js-res-note-input"
+                                          rows="2"
+                                          maxlength="500"
+                                          placeholder="Rezervasyon notunuzu yazın...">@res.Notes</textarea>
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <button type="button" class="btn-clear-filters py-0 js-note-cancel">Vazgeç</button>
+                                    <button type="button" class="btn-shape btn-color-detail m-0 px-3 py-1 js-note-save">
+                                        <i class="bi bi-check2"></i> Notu Kaydet
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     }
                 </div>
 
                 @if (canCancel)
                 {
-                    <div class="my-res-card-footer">
+                    <div class="my-res-card-footer gap-2 js-res-actions">
+                        <button type="button" class="btn-clear-filters js-note-edit-toggle">
+                            <i class="bi bi-pencil-square"></i> Notu Düzenle
+                        </button>
                         <form method="post"
                               asp-page-handler="Cancel"
                               asp-route-id="@res.Id"
-                              onsubmit="return confirm('Bu rezervasyonu iptal etmek istediğinize emin misiniz?');">
+                              class="js-api-cancel-form"
+                              data-reservation-id="@res.Id">
                             <button type="submit" class="btn-shape btn-color-profile m-0 px-3 py-1 d-inline-flex align-items-center gap-1">
                                 <i class="bi bi-x-circle"></i> Rezervasyonu İptal Et
                             </button>
