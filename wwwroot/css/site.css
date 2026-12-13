@@ -1029,6 +1029,13 @@ body {
   font-size: 0.9rem;
 }
 
+select.form-select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  overflow: hidden;
+}
+
 .preview-check-btn {
   height: 38px;
   padding: 0 12px;
