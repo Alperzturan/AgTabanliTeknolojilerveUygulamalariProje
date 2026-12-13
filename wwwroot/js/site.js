@@ -475,4 +475,105 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     });
+
+    // ===== Ana Sayfa: Canlı API Tabanlı Masa & Oyun Müsaitlik Önizleme =====
+    const previewWidget = document.getElementById("availabilityPreviewWidget");
+    if (previewWidget) {
+        const previewDate = document.getElementById("previewDate");
+        const previewStart = document.getElementById("previewStart");
+        const previewEnd = document.getElementById("previewEnd");
+        const previewGuests = document.getElementById("previewGuests");
+        const previewCheckBtn = document.getElementById("previewCheckBtn");
+        const previewLoading = document.getElementById("previewLoadingBadge");
+        const previewTableCount = document.getElementById("previewTableCount");
+        const previewGameCount = document.getElementById("previewGameCount");
+        const previewTablesList = document.getElementById("previewTablesList");
+        const previewGamesList = document.getElementById("previewGamesList");
+
+        const loadPreviewAvailability = async (notifyUser = false) => {
+            if (!previewDate || !previewStart || !previewEnd || !previewGuests) return;
+
+            const dateVal = previewDate.value;
+            const startVal = previewStart.value;
+            const endVal = previewEnd.value;
+            const guestsVal = parseInt(previewGuests.value || "2", 10);
+
+            if (startVal >= endVal) {
+                if (notifyUser) {
+                    window.showCafeToast("Bitiş saati başlangıç saatinden sonra olmalıdır.", "warning");
+                }
+                return;
+            }
+
+            if (previewLoading) previewLoading.classList.remove("d-none");
+
+            try {
+                const params = new URLSearchParams({
+                    date: dateVal,
+                    startTime: startVal,
+                    endTime: endVal,
+                    guestCount: String(guestsVal)
+                });
+                const response = await fetch(`/api/Reservations/availability?${params.toString()}`);
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    window.showCafeToast(data.message || "Müsaitlik bilgisi alınamadı.", "error");
+                    return;
+                }
+
+                const rawTables = Array.isArray(data.tables) ? data.tables : [];
+                const minCap = rawTables.length > 0 ? Math.min(...rawTables.map(t => t.capacity)) : 0;
+                const eligibleTables = rawTables.filter(t => !(guestsVal * 2 <= t.capacity && t.capacity > minCap));
+
+                const availableGames = (Array.isArray(data.games) ? data.games : [])
+                    .filter(g => g.availableCopiesForSlot > 0);
+
+                if (previewTableCount) previewTableCount.textContent = String(eligibleTables.length);
+                if (previewGameCount) previewGameCount.textContent = String(availableGames.length);
+
+                if (previewTablesList) {
+                    previewTablesList.innerHTML = eligibleTables.length > 0
+                        ? eligibleTables.map(t =>
+                            `<span class="preview-chip"><i class="bi bi-table text-warning"></i> Masa ${t.tableNumber} <small class="text-muted">(${t.capacity} kişi)</small></span>`
+                          ).join("")
+                        : '<span class="small text-danger fw-semibold">Bu saat aralığında uygun boş masa yok.</span>';
+                }
+
+                if (previewGamesList) {
+                    const topGames = availableGames.slice(0, 8);
+                    previewGamesList.innerHTML = topGames.length > 0
+                        ? topGames.map(g =>
+                            `<a href="/OyunDetay?id=${g.boardGameId}" class="preview-chip preview-chip-game text-decoration-none">
+                                ${g.title} <span class="preview-chip-stock">${g.availableCopiesForSlot}/${g.totalCopies}</span>
+                            </a>`
+                          ).join("")
+                        : '<span class="small text-muted">Bu saatte stokta müsait oyun bulunmuyor.</span>';
+                }
+
+                if (notifyUser) {
+                    const msg = eligibleTables.length > 0
+                        ? `${eligibleTables.length} uygun masa ve ${availableGames.length} müsait oyun listelendi.`
+                        : "Seçilen tarih ve saatte uygun masa bulunamadı.";
+                    window.showCafeToast(msg, eligibleTables.length > 0 ? "success" : "warning");
+                }
+            } catch {
+                if (notifyUser) {
+                    window.showCafeToast("API bağlantısı kurulamadı.", "error");
+                }
+            } finally {
+                if (previewLoading) previewLoading.classList.add("d-none");
+            }
+        };
+
+        if (previewCheckBtn) {
+            previewCheckBtn.addEventListener("click", () => loadPreviewAvailability(true));
+        }
+
+        [previewDate, previewStart, previewEnd, previewGuests].forEach(el => {
+            if (el) el.addEventListener("change", () => loadPreviewAvailability(false));
+        });
+
+        loadPreviewAvailability(false);
+    }
 });

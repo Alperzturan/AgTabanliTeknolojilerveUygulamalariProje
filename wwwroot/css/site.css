@@ -1014,6 +1014,67 @@ body {
   color: #2B1E16;
 }
 
+/* ===== Canlı Müsaitlik Önizleme Bileşeni ===== */
+.availability-preview-card {
+  background-color: #FFFFFF;
+  color: #2B1E16;
+  border: 4px solid #2B1E16;
+  border-radius: 15px;
+  padding: 22px;
+  margin: 0 30px;
+}
+
+.preview-result-area {
+  background-color: #FAF6F0;
+  border: 2px solid #e5ddd3;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.preview-counters {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.preview-counter-box {
+  background-color: #FFFFFF;
+  border: 2px solid #2B1E16;
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.preview-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #FFFFFF;
+  color: #2B1E16;
+  border: 1px solid #2B1E16;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.preview-chip-game:hover {
+  background-color: #D97706;
+  border-color: #D97706;
+  color: #FFFFFF;
+  transition: 0.15s ease;
+}
+
+.preview-chip-stock {
+  background-color: #dcfce7;
+  color: #166534;
+  border-radius: 999px;
+  padding: 0 6px;
+  font-size: 0.74rem;
+}
+
 .list-items-shape-games {
   margin: 0;
   padding: 0; 
@@ -1128,5 +1189,14 @@ body {
 
     .my-res-stats {
         grid-template-columns: repeat(2, 1fr);
+    }
+
+    .availability-preview-card {
+        margin: 0 10px;
+        padding: 15px;
+    }
+
+    .preview-counters {
+        grid-template-columns: 1fr;
     }
 }
