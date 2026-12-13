@@ -136,6 +136,10 @@ body {
   box-shadow: 0 0 0 4px #D97706;
 }
 
+select.form-select::picker-icon {
+  display: none;
+}
+
 .form-floating {
   margin: 5px;
   color: gray;
