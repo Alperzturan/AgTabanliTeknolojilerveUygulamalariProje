@@ -288,16 +288,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
             try {
                 const params = new URLSearchParams({
-                    handler: "Availability",
-                    reservationDate: dateVal,
+                    date: dateVal,
                     startTime: startVal,
                     endTime: endVal,
                     guestCount: String(guestsVal)
                 });
 
-                const response = await fetch(`/Rezervasyon?${params.toString()}`);
-                if (!response.ok) return;
-                const data = await response.json();
+                const response = await fetch(`/api/Reservations/availability?${params.toString()}`);
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    window.showCafeToast(data.message || "Müsaitlik bilgisi alınamadı.", "error");
+                    return;
+                }
 
                 if (tablesContainer) {
                     if (!data.tables || data.tables.length === 0) {
@@ -575,5 +577,86 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         loadPreviewAvailability(false);
+    }
+
+    // ===== Oyun Detay: API Tabanlı Saatlik Müsaitlik Önizlemesi =====
+    const gameSlotPreview = document.getElementById("gameSlotPreview");
+    if (gameSlotPreview) {
+        const gameId = gameSlotPreview.dataset.gameId;
+        const slotDate = document.getElementById("detailSlotDate");
+        const slotStart = document.getElementById("detailSlotStart");
+        const slotEnd = document.getElementById("detailSlotEnd");
+        const slotCheckBtn = document.getElementById("detailSlotCheckBtn");
+        const slotStatus = document.getElementById("detailSlotStatus");
+
+        const checkGameSlot = async (notifyUser = false) => {
+            if (!slotDate || !slotStart || !slotEnd || !slotStatus) return;
+
+            if (slotStart.value >= slotEnd.value) {
+                slotStatus.textContent = "Geçersiz saat aralığı";
+                slotStatus.className = "stock-pill stock-out";
+                if (notifyUser) {
+                    window.showCafeToast("Bitiş saati başlangıç saatinden sonra olmalıdır.", "warning");
+                }
+                return;
+            }
+
+            slotStatus.textContent = "Kontrol ediliyor...";
+            slotStatus.className = "stock-pill";
+
+            try {
+                const params = new URLSearchParams({
+                    date: slotDate.value,
+                    startTime: slotStart.value,
+                    endTime: slotEnd.value,
+                    guestCount: "2"
+                });
+                const response = await fetch(`/api/Reservations/availability?${params.toString()}`);
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    slotStatus.textContent = "Bilgi alınamadı";
+                    slotStatus.className = "stock-pill stock-out";
+                    if (notifyUser) window.showCafeToast(data.message || "Müsaitlik sorgulanamadı.", "error");
+                    return;
+                }
+
+                const gameInfo = (Array.isArray(data.games) ? data.games : [])
+                    .find(g => String(g.boardGameId) === String(gameId));
+
+                if (!gameInfo) {
+                    slotStatus.textContent = "Stok bilgisi yok";
+                    slotStatus.className = "stock-pill";
+                    return;
+                }
+
+                const avail = gameInfo.availableCopiesForSlot;
+                const total = gameInfo.totalCopies;
+                if (avail > 0) {
+                    slotStatus.textContent = `Bu saatte ${avail}/${total} kopya müsait`;
+                    slotStatus.className = "stock-pill stock-available";
+                    if (notifyUser) {
+                        window.showCafeToast(`Seçilen saatte ${avail} kopya müsait, hemen rezerve edebilirsiniz.`, "success");
+                    }
+                } else {
+                    slotStatus.textContent = "Bu saatte tüm kopyalar dolu";
+                    slotStatus.className = "stock-pill stock-out";
+                    if (notifyUser) {
+                        window.showCafeToast("Bu oyun seçilen saat aralığında dolu görünüyor.", "warning");
+                    }
+                }
+            } catch {
+                slotStatus.textContent = "Bağlantı hatası";
+                slotStatus.className = "stock-pill stock-out";
+                if (notifyUser) window.showCafeToast("API bağlantısı kurulamadı.", "error");
+            }
+        };
+
+        if (slotCheckBtn) slotCheckBtn.addEventListener("click", () => checkGameSlot(true));
+        [slotDate, slotStart, slotEnd].forEach(el => {
+            if (el) el.addEventListener("change", () => checkGameSlot(false));
+        });
+
+        checkGameSlot(false);
     }
 });

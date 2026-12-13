@@ -1075,6 +1075,13 @@ body {
   font-size: 0.74rem;
 }
 
+.detail-slot-preview {
+  background-color: #FAF6F0;
+  border: 2px solid #2B1E16;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
 .list-items-shape-games {
   margin: 0;
   padding: 0; 
