@@ -40,14 +40,14 @@
         </span>
     </div>
 
-    <div class="row g-2 align-items-end">
-        <div class="col-6 col-md-3">
+    <div class="row g-2 align-items-end preview-controls-row">
+        <div class="col-12 col-sm-6 col-lg-3">
             <label for="previewDate" class="form-label small fw-semibold mb-1">Tarih</label>
-            <input type="date" id="previewDate" class="form-control form-control-sm" min="@todayStr" value="@tomorrowStr" />
+            <input type="date" id="previewDate" class="form-control preview-control" min="@todayStr" value="@tomorrowStr" />
         </div>
-        <div class="col-6 col-md-2">
+        <div class="col-6 col-sm-3 col-lg-2">
             <label for="previewStart" class="form-label small fw-semibold mb-1">Başlangıç</label>
-            <select id="previewStart" class="form-select form-select-sm">
+            <select id="previewStart" class="form-select preview-control">
                 @foreach (var slot in timeSlots.Where(s => s < new TimeSpan(23, 30, 0)))
                 {
                     var val = slot.ToString(@"hh\:mm\:ss");
@@ -55,9 +55,9 @@
                 }
             </select>
         </div>
-        <div class="col-6 col-md-2">
+        <div class="col-6 col-sm-3 col-lg-2">
             <label for="previewEnd" class="form-label small fw-semibold mb-1">Bitiş</label>
-            <select id="previewEnd" class="form-select form-select-sm">
+            <select id="previewEnd" class="form-select preview-control">
                 @foreach (var slot in timeSlots.Where(s => s > new TimeSpan(10, 0, 0)))
                 {
                     var val = slot.ToString(@"hh\:mm\:ss");
@@ -65,12 +65,12 @@
                 }
             </select>
         </div>
-        <div class="col-6 col-md-2">
+        <div class="col-12 col-sm-6 col-lg-2">
             <label for="previewGuests" class="form-label small fw-semibold mb-1">Kişi Sayısı</label>
-            <input type="number" id="previewGuests" class="form-control form-control-sm" min="1" max="20" value="2" />
+            <input type="number" id="previewGuests" class="form-control preview-control" min="1" max="20" value="2" />
         </div>
-        <div class="col-12 col-md-3">
-            <button type="button" id="previewCheckBtn" class="btn-shape btn-color-detail w-100 m-0 py-1 fw-semibold">
+        <div class="col-12 col-sm-6 col-lg-3">
+            <button type="button" id="previewCheckBtn" class="btn-shape btn-color-detail preview-check-btn w-100 m-0 fw-semibold">
                 <i class="bi bi-search me-1"></i> Müsaitliği Kontrol Et
             </button>
         </div>

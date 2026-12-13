@@ -1024,6 +1024,21 @@ body {
   margin: 0 30px;
 }
 
+.preview-control {
+  height: 38px;
+  font-size: 0.9rem;
+}
+
+.preview-check-btn {
+  height: 38px;
+  padding: 0 12px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+}
+
 .preview-result-area {
   background-color: #FAF6F0;
   border: 2px solid #e5ddd3;
