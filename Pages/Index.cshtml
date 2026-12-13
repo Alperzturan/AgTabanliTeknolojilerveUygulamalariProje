@@ -2,6 +2,14 @@
 @model IndexModel
 @{
     ViewData["Title"] = "Ana Sayfa";
+    var todayStr = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
+    var tomorrowStr = DateOnly.FromDateTime(DateTime.Today.AddDays(1)).ToString("yyyy-MM-dd");
+
+    var timeSlots = new List<TimeSpan>();
+    for (var t = new TimeSpan(10, 0, 0); t <= new TimeSpan(23, 30, 0); t = t.Add(TimeSpan.FromMinutes(30)))
+    {
+        timeSlots.Add(t);
+    }
 }
 
 <div class="text-box text-center ">
@@ -16,6 +24,101 @@
         </button>
     </div>
 </div>
+
+<!-- Canlı Masa & Oyun Müsaitlik Önizleme Bileşeni (Web API Entegreli) -->
+<section id="availabilityPreviewWidget" class="availability-preview-card mx-auto my-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="fw-bold mb-0">
+                <i class="bi bi-broadcast text-warning me-1"></i> Canlı Masa &amp; Oyun Müsaitlik Önizleme
+            </h3>
+            <small class="text-muted">Gitmeden önce seçtiğiniz tarih ve saatte kaç masa ve oyunun boşta olduğunu anlık kontrol edin.</small>
+        </div>
+        <span id="previewLoadingBadge" class="availability-spinner d-none">
+            <span class="spinner-border spinner-border-sm text-warning" role="status"></span>
+            API sorgulanıyor...
+        </span>
+    </div>
+
+    <div class="row g-2 align-items-end preview-controls-row">
+        <div class="col-12 col-sm-6 col-lg-3">
+            <label for="previewDate" class="form-label small fw-semibold mb-1">Tarih</label>
+            <input type="date" id="previewDate" class="form-control preview-control" min="@todayStr" value="@tomorrowStr" />
+        </div>
+        <div class="col-6 col-sm-3 col-lg-2">
+            <label for="previewStart" class="form-label small fw-semibold mb-1">Başlangıç</label>
+            <select id="previewStart" class="form-select preview-control">
+                @foreach (var slot in timeSlots.Where(s => s < new TimeSpan(23, 30, 0)))
+                {
+                    var val = slot.ToString(@"hh\:mm\:ss");
+                    <option value="@val" selected="@(slot == new TimeSpan(14, 0, 0))">@slot.ToString(@"hh\:mm")</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-sm-3 col-lg-2">
+            <label for="previewEnd" class="form-label small fw-semibold mb-1">Bitiş</label>
+            <select id="previewEnd" class="form-select preview-control">
+                @foreach (var slot in timeSlots.Where(s => s > new TimeSpan(10, 0, 0)))
+                {
+                    var val = slot.ToString(@"hh\:mm\:ss");
+                    <option value="@val" selected="@(slot == new TimeSpan(16, 0, 0))">@slot.ToString(@"hh\:mm")</option>
+                }
+            </select>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-2">
+            <label for="previewGuests" class="form-label small fw-semibold mb-1">Kişi Sayısı</label>
+            <input type="number" id="previewGuests" class="form-control preview-control" min="1" max="20" value="2" />
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <button type="button" id="previewCheckBtn" class="btn-shape btn-color-detail preview-check-btn w-100 m-0 fw-semibold">
+                <i class="bi bi-search me-1"></i> Müsaitliği Kontrol Et
+            </button>
+        </div>
+    </div>
+
+    <div id="previewResultArea" class="preview-result-area mt-3">
+        <div class="preview-counters mb-3">
+            <div class="preview-counter-box">
+                <i class="bi bi-table text-warning fs-4"></i>
+                <div>
+                    <strong id="previewTableCount" class="fs-5">-</strong>
+                    <div class="small text-muted">Uygun Müsait Masa</div>
+                </div>
+            </div>
+            <div class="preview-counter-box">
+                <i class="bi bi-dice-5-fill text-warning fs-4"></i>
+                <div>
+                    <strong id="previewGameCount" class="fs-5">-</strong>
+                    <div class="small text-muted">Stokta Müsait Oyun</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-5">
+                <div class="small fw-bold mb-2 text-uppercase text-muted">Müsait Masalar</div>
+                <div id="previewTablesList" class="d-flex flex-wrap gap-2">
+                    <span class="small text-muted">Yükleniyor...</span>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <div class="small fw-bold mb-2 text-uppercase text-muted">Öne Çıkan Müsait Oyunlar</div>
+                <div id="previewGamesList" class="d-flex flex-wrap gap-2">
+                    <span class="small text-muted">Yükleniyor...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-end gap-2 mt-3 pt-3 border-top">
+            <a asp-page="/Oyunlar" class="btn-clear-filters text-decoration-none">
+                <i class="bi bi-grid"></i> Tüm Oyunları Gör
+            </a>
+            <a asp-page="/Rezervasyon" class="btn-shape btn-color-detail m-0 px-3 text-decoration-none d-inline-flex align-items-center gap-1">
+                <i class="bi bi-calendar-check"></i> Hemen Rezervasyon Yap
+            </a>
+        </div>
+    </div>
+</section>
 <div class="
     list-items-shape
     d-flex

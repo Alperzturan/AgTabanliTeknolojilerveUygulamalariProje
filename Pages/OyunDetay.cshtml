@@ -18,6 +18,13 @@
     bool hasImage = !string.IsNullOrWhiteSpace(game.ImageUrl);
     bool hasWiki = !string.IsNullOrWhiteSpace(game.WikiPageId);
     bool inStock = game.AvailableCopies > 0;
+    var todayStr = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
+    var tomorrowStr = DateOnly.FromDateTime(DateTime.Today.AddDays(1)).ToString("yyyy-MM-dd");
+    var detailSlots = new List<TimeSpan>();
+    for (var t = new TimeSpan(10, 0, 0); t <= new TimeSpan(23, 30, 0); t = t.Add(TimeSpan.FromMinutes(30)))
+    {
+        detailSlots.Add(t);
+    }
     int stockPercent = game.TotalCopies > 0
         ? Math.Clamp((int)Math.Round((double)game.AvailableCopies / game.TotalCopies * 100), 0, 100)
         : 0;
@@ -121,6 +128,43 @@
                         </a>
                     </div>
                 }
+
+                <div id="gameSlotPreview" class="detail-slot-preview mb-3" data-game-id="@game.Id">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                        <span class="fw-bold small">
+                            <i class="bi bi-broadcast text-warning me-1"></i> Saatlik Müsaitlik Önizlemesi
+                        </span>
+                        <span id="detailSlotStatus" class="stock-pill stock-available">Kontrol ediliyor...</span>
+                    </div>
+                    <div class="row g-2 align-items-end">
+                        <div class="col-12 col-sm-4">
+                            <input type="date" id="detailSlotDate" class="form-control form-control-sm" min="@todayStr" value="@tomorrowStr" aria-label="Tarih" />
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <select id="detailSlotStart" class="form-select form-select-sm" aria-label="Başlangıç Saati">
+                                @foreach (var slot in detailSlots.Where(s => s < new TimeSpan(23, 30, 0)))
+                                {
+                                    var val = slot.ToString(@"hh\:mm\:ss");
+                                    <option value="@val" selected="@(slot == new TimeSpan(14, 0, 0))">@slot.ToString(@"hh\:mm")</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <select id="detailSlotEnd" class="form-select form-select-sm" aria-label="Bitiş Saati">
+                                @foreach (var slot in detailSlots.Where(s => s > new TimeSpan(10, 0, 0)))
+                                {
+                                    var val = slot.ToString(@"hh\:mm\:ss");
+                                    <option value="@val" selected="@(slot == new TimeSpan(16, 0, 0))">@slot.ToString(@"hh\:mm")</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-12 col-sm-2">
+                            <button type="button" id="detailSlotCheckBtn" class="btn-shape btn-color-detail w-100 m-0 py-1 small fw-semibold">
+                                Kontrol
+                            </button>
+                        </div>
+                    </div>
+                </div>
 
                 <div class="d-flex flex-wrap align-items-center gap-2 mt-auto pt-2">
                     <a class="btn-color-detail btn-shape m-0 px-3 text-decoration-none d-inline-flex align-items-center gap-2"
