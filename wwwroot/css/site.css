@@ -1025,15 +1025,7 @@ body {
 }
 
 .preview-control {
-  height: 38px;
-  font-size: 0.9rem;
-}
-
-select.form-select {
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
-  overflow: hidden;
+  font-size: 0.95rem;
 }
 
 .preview-check-btn {
