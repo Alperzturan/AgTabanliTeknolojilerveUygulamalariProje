@@ -58,6 +58,14 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-page="/Rezervasyon">Rezervasyon</a>
                         </li>
+                        @if (User.IsInRole("Employee"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-warning fw-semibold" asp-area="" asp-page="/YonetimPaneli">
+                                    <i class="bi bi-shield-lock"></i> Yönetim Paneli
+                                </a>
+                            </li>
+                        }
                     </ul>
                      <!--Login Sonrası Butonlar Değişir-->    
                         <div>
