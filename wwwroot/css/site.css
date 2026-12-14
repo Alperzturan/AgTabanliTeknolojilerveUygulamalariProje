@@ -1100,6 +1100,115 @@ select.form-select::picker-icon {
   padding: 12px 14px;
 }
 
+/* ===== Gamemaster Yönetim Paneli ===== */
+.gm-role-badge {
+  background-color: #2B1E16;
+  color: #FAF6F0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.gm-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.gm-kpi-card {
+  background-color: #FFFFFF;
+  color: #2B1E16;
+  border: 3px solid #2B1E16;
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.gm-tabs {
+  gap: 8px;
+}
+
+.gm-tabs .nav-link {
+  background-color: #FFFFFF;
+  color: #2B1E16;
+  border: 2px solid #2B1E16;
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 8px 16px;
+}
+
+.gm-tabs .nav-link:hover {
+  border-color: #D97706;
+  color: #D97706;
+}
+
+.gm-tabs .nav-link.active {
+  background-color: #2B1E16;
+  color: #FAF6F0;
+  border-color: #2B1E16;
+}
+
+.gm-panel-box {
+  background-color: #FFFFFF;
+  color: #2B1E16;
+  border: 3px solid #2B1E16;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.gm-filter-chip {
+  background-color: #FAF6F0;
+  color: #2B1E16;
+  border: 1px solid #2B1E16;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gm-filter-chip.active,
+.gm-filter-chip:hover {
+  background-color: #D97706;
+  border-color: #D97706;
+  color: #FFFFFF;
+  transition: 0.15s ease;
+}
+
+.gm-table thead th {
+  background-color: #FAF6F0;
+  color: #2B1E16;
+  border-bottom: 2px solid #2B1E16;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.gm-table tbody td {
+  border-color: #e5ddd3;
+  font-size: 0.92rem;
+}
+
+.gm-game-mini-thumb {
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  object-fit: cover;
+  background-color: #FAF6F0;
+  border: 1px solid #e5ddd3;
+}
+
+.gm-modal-content {
+  border: 3px solid #2B1E16;
+  border-radius: 14px;
+}
+
 .list-items-shape-games {
   margin: 0;
   padding: 0; 
@@ -1223,5 +1332,9 @@ select.form-select::picker-icon {
 
     .preview-counters {
         grid-template-columns: 1fr;
+    }
+
+    .gm-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
 }

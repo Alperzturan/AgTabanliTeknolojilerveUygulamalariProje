@@ -1,0 +1,399 @@
+@page
+@model Michelangelo_s_Board_Game_Cafe.Pages.YonetimPaneliModel
+@{
+    ViewData["Title"] = "Gamemaster Yönetim Paneli";
+}
+
+<div id="gamemasterDashboard" class="my-4">
+    <!-- Başlık -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <h1 class="fw-bold mb-0">Gamemaster Yönetim Paneli</h1>
+                <span class="gm-role-badge"><i class="bi bi-shield-lock-fill"></i> Employee</span>
+            </div>
+            <p class="text-muted mb-0">Rezervasyon onaylarını, kutu oyunu stoklarını, masa kapasitelerini ve Wikipedia veri çekimlerini buradan yönetebilirsiniz.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="/swagger" target="_blank" rel="noopener noreferrer" class="btn-clear-filters text-decoration-none">
+                <i class="bi bi-braces"></i> Swagger API
+            </a>
+            <button type="button" id="adminRefreshAllBtn" class="btn-shape btn-color-detail m-0 px-3 d-inline-flex align-items-center gap-1">
+                <i class="bi bi-arrow-clockwise"></i> Verileri Yenile
+            </button>
+        </div>
+    </div>
+
+    <!-- Özet KPI Kartları -->
+    <div class="gm-kpi-grid mb-4">
+        <div class="gm-kpi-card">
+            <i class="bi bi-hourglass-split text-warning fs-3"></i>
+            <div>
+                <div class="detail-stat-label">Onay Bekleyen</div>
+                <strong id="adminStatPending" class="fs-3">-</strong>
+            </div>
+        </div>
+        <div class="gm-kpi-card">
+            <i class="bi bi-check-circle-fill text-success fs-3"></i>
+            <div>
+                <div class="detail-stat-label">Onaylı Rezervasyon</div>
+                <strong id="adminStatApproved" class="fs-3">-</strong>
+            </div>
+        </div>
+        <div class="gm-kpi-card">
+            <i class="bi bi-dice-5-fill text-warning fs-3"></i>
+            <div>
+                <div class="detail-stat-label">Katalogdaki Oyun</div>
+                <strong id="adminStatGames" class="fs-3">-</strong>
+            </div>
+        </div>
+        <div class="gm-kpi-card">
+            <i class="bi bi-table text-warning fs-3"></i>
+            <div>
+                <div class="detail-stat-label">Aktif Masa</div>
+                <strong id="adminStatTables" class="fs-3">@Model.Tables.Count(t => t.IsActive) / @Model.Tables.Count</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sekme Menüsü -->
+    <ul class="nav nav-pills gm-tabs mb-3" id="gmTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tab-res-btn" data-bs-toggle="pill" data-bs-target="#tab-reservations" type="button" role="tab">
+                <i class="bi bi-calendar2-check me-1"></i> Rezervasyon Onayları
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-games-btn" data-bs-toggle="pill" data-bs-target="#tab-games" type="button" role="tab">
+                <i class="bi bi-box-seam me-1"></i> Oyun Stoğu &amp; Katalog
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-wiki-btn" data-bs-toggle="pill" data-bs-target="#tab-wiki" type="button" role="tab">
+                <i class="bi bi-globe2 me-1"></i> Wikipedia'dan Oyun Çek
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-tables-btn" data-bs-toggle="pill" data-bs-target="#tab-tables" type="button" role="tab">
+                <i class="bi bi-table me-1"></i> Masa Yönetimi
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- SEKME 1: Rezervasyon Onay Tablosu -->
+        <div class="tab-pane fade show active" id="tab-reservations" role="tabpanel">
+            <div class="gm-panel-box">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="d-flex flex-wrap gap-1" id="adminResFilterGroup">
+                        <button type="button" class="gm-filter-chip active" data-status="ALL">Tümü</button>
+                        <button type="button" class="gm-filter-chip" data-status="Pending">Onay Bekleyen</button>
+                        <button type="button" class="gm-filter-chip" data-status="Approved">Onaylandı</button>
+                        <button type="button" class="gm-filter-chip" data-status="Completed">Tamamlandı</button>
+                        <button type="button" class="gm-filter-chip" data-status="Cancelled">İptal</button>
+                    </div>
+                    <div class="input-group reservation-game-search">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="search" id="adminResSearch" class="res-search-input search-bar" placeholder="Müşteri veya masa ara..." />
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table gm-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Müşteri</th>
+                                <th>Tarih &amp; Saat</th>
+                                <th>Masa / Kişi</th>
+                                <th>Oyunlar &amp; Not</th>
+                                <th>Durum</th>
+                                <th class="text-end">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminReservationsBody">
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">Rezervasyonlar yükleniyor...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEKME 2: Oyun Stoğu & Katalog Yönetimi -->
+        <div class="tab-pane fade" id="tab-games" role="tabpanel">
+            <div class="gm-panel-box mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-plus-circle text-warning me-1"></i> Yeni Kutu Oyunu Ekle</h5>
+                    <button class="btn-clear-filters" type="button" data-bs-toggle="collapse" data-bs-target="#addGameCollapse">
+                        <i class="bi bi-chevron-down"></i> Formu Aç / Kapat
+                    </button>
+                </div>
+
+                <div class="collapse" id="addGameCollapse">
+                    <form id="adminAddGameForm" class="row g-3 pt-2 border-top">
+                        <div class="col-md-5">
+                            <label class="form-label small fw-semibold">Oyun Adı *</label>
+                            <input type="text" id="newGameTitle" class="form-control" maxlength="150" required placeholder="Örn: Ticket to Ride" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Kategori *</label>
+                            <select id="newGameCategory" class="form-select" required>
+                                @foreach (var cat in Model.Categories)
+                                {
+                                    <option value="@cat.Id">@cat.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Süre (dk) *</label>
+                            <input type="number" id="newGamePlayTime" class="form-control" min="5" max="600" value="45" required />
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label small fw-semibold">Min Oyuncu *</label>
+                            <input type="number" id="newGameMinPlayers" class="form-control" min="1" max="50" value="2" required />
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label small fw-semibold">Max Oyuncu *</label>
+                            <input type="number" id="newGameMaxPlayers" class="form-control" min="1" max="50" value="4" required />
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label small fw-semibold">Toplam Kopya *</label>
+                            <input type="number" id="newGameTotalCopies" class="form-control" min="0" max="100" value="2" required />
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label small fw-semibold">Müsait Kopya *</label>
+                            <input type="number" id="newGameAvailableCopies" class="form-control" min="0" max="100" value="2" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Kapak Görseli URL</label>
+                            <input type="url" id="newGameImageUrl" class="form-control" placeholder="https://..." />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Wikipedia / Wikidata ID</label>
+                            <input type="text" id="newGameWikiId" class="form-control" placeholder="Örn: Q17271" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Açıklama</label>
+                            <textarea id="newGameDescription" class="form-control" rows="2" placeholder="Oyun hakkında kısa açıklama..."></textarea>
+                        </div>
+                        <div class="col-12 d-flex justify-content-end">
+                            <button type="submit" class="btn-shape btn-color-detail m-0 px-4">
+                                <i class="bi bi-check2-circle me-1"></i> Oyunu Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="gm-panel-box">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-collection text-warning me-1"></i> Mevcut Oyun Envanteri</h5>
+                    <div class="input-group reservation-game-search">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="search" id="adminGameSearch" class="res-search-input search-bar" placeholder="Oyun ara..." />
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table gm-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Oyun</th>
+                                <th>Kategori</th>
+                                <th>Oyuncu / Süre</th>
+                                <th>Stok (Müsait / Toplam)</th>
+                                <th class="text-end">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminGamesBody">
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">Oyunlar yükleniyor...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEKME 3: Wikipedia API'den Oyun Çekme -->
+        <div class="tab-pane fade" id="tab-wiki" role="tabpanel">
+            <div class="gm-panel-box">
+                <h5 class="fw-bold mb-1"><i class="bi bi-globe2 text-warning me-1"></i> Wikipedia / Wikidata API'den Oyun İçe Aktar</h5>
+                <p class="text-muted small mb-3">Oyun adını girerek Wikipedia API üzerinden açıklama, kapak görseli ve temel bilgileri otomatik çekip kataloğa ekleyin.</p>
+
+                <form id="adminWikiImportForm" class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Wikipedia Oyun Adı *</label>
+                        <input type="text" id="wikiGameTitle" class="form-control" required placeholder="Örn: Carcassonne, Pandemic, Dixit..." />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Kategori *</label>
+                        <select id="wikiGameCategory" class="form-select" required>
+                            @foreach (var cat in Model.Categories)
+                            {
+                                <option value="@cat.Id">@cat.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Başlangıç Kopya Adedi *</label>
+                        <input type="number" id="wikiGameCopies" class="form-control" min="1" max="50" value="2" required />
+                    </div>
+                    <div class="col-12 d-flex justify-content-end">
+                        <button type="submit" class="btn-shape btn-color-detail m-0 px-4">
+                            <i class="bi bi-cloud-download me-1"></i> Wikipedia'dan Çek &amp; Ekle
+                        </button>
+                    </div>
+                </form>
+
+                <div id="wikiImportInfo" class="alert alert-light border mt-3 mb-0 small text-muted">
+                    <i class="bi bi-info-circle text-warning me-1"></i>
+                    Not: Bu form, Gamemaster backend servisindeki Wikipedia içe aktarma ucu (<code>/api/BoardGames/import-wiki</code> veya ilgili PageModel handler) eklendiğinde otomatik olarak veritabanına kayıt yapacaktır.
+                </div>
+            </div>
+        </div>
+
+        <!-- SEKME 4: Masa Kapasitesi & Masa Yönetimi -->
+        <div class="tab-pane fade" id="tab-tables" role="tabpanel">
+            <div class="gm-panel-box mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle text-warning me-1"></i> Yeni Masa Ekle</h5>
+                <form id="adminAddTableForm" class="row g-3 align-items-end">
+                    <div class="col-6 col-md-4">
+                        <label class="form-label small fw-semibold">Masa Numarası *</label>
+                        <input type="number" id="newTableNumber" class="form-control" min="1" max="100" required placeholder="Örn: 5" />
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <label class="form-label small fw-semibold">Kişi Kapasitesi *</label>
+                        <input type="number" id="newTableCapacity" class="form-control" min="2" max="20" value="4" required />
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <button type="submit" class="btn-shape btn-color-detail w-100 m-0 py-2">
+                            <i class="bi bi-plus-lg me-1"></i> Masa Ekle
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="gm-panel-box">
+                <h5 class="fw-bold mb-3"><i class="bi bi-table text-warning me-1"></i> Kafedeki Masalar</h5>
+                <div class="table-responsive">
+                    <table class="table gm-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Masa No</th>
+                                <th>Kapasite</th>
+                                <th>Durum</th>
+                                <th class="text-end">Kapasite / Durum İşlemi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTablesBody">
+                            @foreach (var table in Model.Tables)
+                            {
+                                <tr data-table-id="@table.Id">
+                                    <td class="fw-bold">Masa @table.TableNumber</td>
+                                    <td>
+                                        <span class="badge bg-dark">@table.Capacity Kişilik</span>
+                                    </td>
+                                    <td>
+                                        <span class="stock-pill @(table.IsActive ? "stock-available" : "stock-out")">
+                                            @(table.IsActive ? "Aktif" : "Pasif")
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex align-items-center gap-2">
+                                            <input type="number"
+                                                   class="form-control form-control-sm js-table-capacity-input"
+                                                   style="width: 72px;"
+                                                   min="2"
+                                                   max="20"
+                                                   value="@table.Capacity"
+                                                   aria-label="Masa @table.TableNumber Kapasite" />
+                                            <button type="button" class="btn btn-sm btn-outline-dark js-table-update-btn" data-table-id="@table.Id">
+                                                Güncelle
+                                            </button>
+                                            <button type="button" class="btn btn-sm @(table.IsActive ? "btn-outline-danger" : "btn-outline-success") js-table-toggle-btn" data-table-id="@table.Id">
+                                                @(table.IsActive ? "Pasife Al" : "Aktifleştir")
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Oyun Düzenleme Modalı -->
+<div class="modal fade" id="editGameModal" tabindex="-1" aria-labelledby="editGameModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content gm-modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="editGameModalLabel">
+                    <i class="bi bi-pencil-square text-warning me-1"></i> Oyun Bilgilerini &amp; Stoğunu Düzenle
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <form id="adminEditGameForm">
+                <div class="modal-body row g-3">
+                    <input type="hidden" id="editGameId" />
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Oyun Adı *</label>
+                        <input type="text" id="editGameTitle" class="form-control" maxlength="150" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Kategori *</label>
+                        <select id="editGameCategory" class="form-select" required>
+                            @foreach (var cat in Model.Categories)
+                            {
+                                <option value="@cat.Id">@cat.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small fw-semibold">Min Oyuncu</label>
+                        <input type="number" id="editGameMinPlayers" class="form-control" min="1" max="50" required />
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small fw-semibold">Max Oyuncu</label>
+                        <input type="number" id="editGameMaxPlayers" class="form-control" min="1" max="50" required />
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small fw-semibold">Süre (dk)</label>
+                        <input type="number" id="editGamePlayTime" class="form-control" min="5" max="600" required />
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small fw-semibold">Toplam Kopya</label>
+                        <input type="number" id="editGameTotalCopies" class="form-control" min="0" max="100" required />
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <label class="form-label small fw-semibold">Müsait Kopya</label>
+                        <input type="number" id="editGameAvailableCopies" class="form-control" min="0" max="100" required />
+                    </div>
+                    <div class="col-6 col-md-8">
+                        <label class="form-label small fw-semibold">Kapak Görseli URL</label>
+                        <input type="url" id="editGameImageUrl" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Wikipedia / Wikidata ID</label>
+                        <input type="text" id="editGameWikiId" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Açıklama</label>
+                        <textarea id="editGameDescription" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-clear-filters" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn-shape btn-color-detail m-0 px-4">
+                        <i class="bi bi-check2"></i> Değişiklikleri Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
