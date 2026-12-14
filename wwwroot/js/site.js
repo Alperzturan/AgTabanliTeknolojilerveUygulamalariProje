@@ -659,4 +659,427 @@ document.addEventListener("DOMContentLoaded", () => {
 
         checkGameSlot(false);
     }
+
+    // ===== Gamemaster Yönetim Paneli (Dashboard API Entegrasyonu) =====
+    const gmDashboard = document.getElementById("gamemasterDashboard");
+    if (gmDashboard) {
+        const resBody = document.getElementById("adminReservationsBody");
+        const gamesBody = document.getElementById("adminGamesBody");
+        const statPending = document.getElementById("adminStatPending");
+        const statApproved = document.getElementById("adminStatApproved");
+        const statGames = document.getElementById("adminStatGames");
+        const resSearch = document.getElementById("adminResSearch");
+        const gameSearch = document.getElementById("adminGameSearch");
+        const filterChips = document.querySelectorAll("#adminResFilterGroup .gm-filter-chip");
+        const refreshAllBtn = document.getElementById("adminRefreshAllBtn");
+
+        let allReservations = [];
+        let allGames = [];
+        let activeResStatus = "ALL";
+
+        const escapeHtml = (str) => String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+
+        const statusMeta = {
+            Pending: { text: "Onay Bekliyor", cls: "status-pending", icon: "bi-hourglass-split" },
+            Approved: { text: "Onaylandı", cls: "status-approved", icon: "bi-check-circle-fill" },
+            Cancelled: { text: "İptal Edildi", cls: "status-cancelled", icon: "bi-x-circle-fill" },
+            Completed: { text: "Tamamlandı", cls: "status-completed", icon: "bi-flag-fill" }
+        };
+
+        const renderReservations = () => {
+            if (!resBody) return;
+            const q = (resSearch?.value || "").trim().toLowerCase();
+
+            const filtered = allReservations.filter(r => {
+                if (activeResStatus !== "ALL" && r.status !== activeResStatus) return false;
+                if (q.length > 0) {
+                    const hay = `${r.userFullName || ""} masa ${r.tableNumber} ${r.notes || ""}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                resBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Bu filtreye uygun rezervasyon bulunamadı.</td></tr>';
+                return;
+            }
+
+            resBody.innerHTML = filtered.map(r => {
+                const meta = statusMeta[r.status] || statusMeta.Completed;
+                const dateParts = (r.reservationDate || "").split("-");
+                const dateTR = dateParts.length === 3 ? `${dateParts[2]}.${dateParts[1]}.${dateParts[0]}` : r.reservationDate;
+                const timeRange = `${(r.startTime || "").slice(0, 5)} – ${(r.endTime || "").slice(0, 5)}`;
+                const gamesHtml = Array.isArray(r.games) && r.games.length > 0
+                    ? r.games.map(g => `<span class="badge bg-light text-dark border me-1">${escapeHtml(g.gameTitle)} ×${g.quantity}</span>`).join("")
+                    : '<span class="text-muted small">Oyun yok</span>';
+                const noteHtml = r.notes ? `<div class="small text-muted mt-1"><i class="bi bi-chat-left-text text-warning"></i> ${escapeHtml(r.notes)}</div>` : "";
+
+                return `
+                    <tr>
+                        <td class="fw-semibold">#${r.id}</td>
+                        <td>${escapeHtml(r.userFullName || "Kullanıcı")}</td>
+                        <td class="text-nowrap">
+                            <div class="fw-semibold">${dateTR}</div>
+                            <small class="text-muted">${timeRange}</small>
+                        </td>
+                        <td class="text-nowrap">
+                            <strong>Masa ${r.tableNumber}</strong>
+                            <div class="small text-muted">${r.guestCount} kişi (kap. ${r.tableCapacity})</div>
+                        </td>
+                        <td>${gamesHtml}${noteHtml}</td>
+                        <td><span class="res-status-badge ${meta.cls}"><i class="bi ${meta.icon}"></i> ${meta.text}</span></td>
+                        <td class="text-end text-nowrap">
+                            <div class="d-inline-flex gap-1">
+                                ${r.status === "Pending" ? `<button type="button" class="btn btn-sm btn-success js-res-status-btn" data-id="${r.id}" data-status="1" title="Onayla"><i class="bi bi-check-lg"></i></button>` : ""}
+                                ${r.status === "Approved" ? `<button type="button" class="btn btn-sm btn-secondary js-res-status-btn" data-id="${r.id}" data-status="3" title="Tamamlandı"><i class="bi bi-flag-fill"></i></button>` : ""}
+                                ${(r.status === "Pending" || r.status === "Approved") ? `<button type="button" class="btn btn-sm btn-outline-warning js-res-status-btn" data-id="${r.id}" data-status="2" title="İptal Et"><i class="bi bi-slash-circle"></i></button>` : ""}
+                                <button type="button" class="btn btn-sm btn-outline-danger js-res-delete-btn" data-id="${r.id}" title="Kalıcı Sil"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>`;
+            }).join("");
+        };
+
+        const loadReservations = async () => {
+            try {
+                const res = await fetch("/api/Reservations", { headers: { "Accept": "application/json" } });
+                if (!res.ok) throw new Error();
+                allReservations = await res.json();
+                if (statPending) statPending.textContent = String(allReservations.filter(r => r.status === "Pending").length);
+                if (statApproved) statApproved.textContent = String(allReservations.filter(r => r.status === "Approved").length);
+                renderReservations();
+            } catch {
+                if (resBody) resBody.innerHTML = '<tr><td colspan="7" class="text-center text-danger py-4">Rezervasyonlar yüklenemedi.</td></tr>';
+            }
+        };
+
+        const renderGames = () => {
+            if (!gamesBody) return;
+            const q = (gameSearch?.value || "").trim().toLowerCase();
+            const filtered = allGames.filter(g => q.length === 0 || (g.title || "").toLowerCase().includes(q));
+
+            if (filtered.length === 0) {
+                gamesBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Oyun bulunamadı.</td></tr>';
+                return;
+            }
+
+            gamesBody.innerHTML = filtered.map(g => {
+                const thumb = g.imageUrl
+                    ? `<img src="${escapeHtml(g.imageUrl)}" alt="${escapeHtml(g.title)}" class="gm-game-mini-thumb" onerror="this.style.display='none';" />`
+                    : `<div class="gm-game-mini-thumb d-flex align-items-center justify-content-center text-warning"><i class="bi bi-dice-5-fill"></i></div>`;
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                ${thumb}
+                                <div>
+                                    <div class="fw-bold">${escapeHtml(g.title)}</div>
+                                    ${g.wikiPageId ? `<small class="text-muted"><i class="bi bi-globe2"></i> ${escapeHtml(g.wikiPageId)}</small>` : ""}
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge bg-dark">${escapeHtml(g.categoryName || "-")}</span></td>
+                        <td class="text-nowrap">${g.minPlayers}-${g.maxPlayers} kişi · ${g.playTimeMinutes} dk</td>
+                        <td class="text-nowrap">
+                            <div class="d-inline-flex align-items-center gap-2">
+                                <button type="button" class="qty-btn border rounded js-stock-step" data-id="${g.id}" data-delta="-1" ${g.availableCopies <= 0 ? "disabled" : ""}>−</button>
+                                <span class="stock-pill ${g.availableCopies > 0 ? "stock-available" : "stock-out"}">${g.availableCopies} / ${g.totalCopies}</span>
+                                <button type="button" class="qty-btn border rounded js-stock-step" data-id="${g.id}" data-delta="1" ${g.availableCopies >= g.totalCopies ? "disabled" : ""}>+</button>
+                            </div>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <button type="button" class="btn btn-sm btn-outline-dark me-1 js-game-edit-btn" data-id="${g.id}">
+                                <i class="bi bi-pencil"></i> Düzenle
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger js-game-delete-btn" data-id="${g.id}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>`;
+            }).join("");
+        };
+
+        const loadGames = async () => {
+            try {
+                const res = await fetch("/api/BoardGames", { headers: { "Accept": "application/json" } });
+                if (!res.ok) throw new Error();
+                allGames = await res.json();
+                if (statGames) statGames.textContent = String(allGames.length);
+                renderGames();
+            } catch {
+                if (gamesBody) gamesBody.innerHTML = '<tr><td colspan="5" class="text-center text-danger py-4">Oyun listesi yüklenemedi.</td></tr>';
+            }
+        };
+
+        filterChips.forEach(chip => {
+            chip.addEventListener("click", () => {
+                filterChips.forEach(c => c.classList.remove("active"));
+                chip.classList.add("active");
+                activeResStatus = chip.dataset.status || "ALL";
+                renderReservations();
+            });
+        });
+
+        if (resSearch) resSearch.addEventListener("input", renderReservations);
+        if (gameSearch) gameSearch.addEventListener("input", renderGames);
+
+        if (resBody) {
+            resBody.addEventListener("click", async (e) => {
+                const statusBtn = e.target.closest(".js-res-status-btn");
+                if (statusBtn) {
+                    const id = statusBtn.dataset.id;
+                    const newStatus = parseInt(statusBtn.dataset.status || "0", 10);
+                    statusBtn.disabled = true;
+                    try {
+                        const res = await fetch(`/api/Reservations/${id}`, {
+                            method: "PUT",
+                            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                            body: JSON.stringify({ status: newStatus })
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok) {
+                            window.showCafeToast(data.message || "Durum güncellenemedi.", "error");
+                            statusBtn.disabled = false;
+                            return;
+                        }
+                        window.showCafeToast(`Rezervasyon #${id} durumu güncellendi.`, "success");
+                        await loadReservations();
+                    } catch {
+                        window.showCafeToast("API bağlantısı kurulamadı.", "error");
+                        statusBtn.disabled = false;
+                    }
+                    return;
+                }
+
+                const delBtn = e.target.closest(".js-res-delete-btn");
+                if (delBtn) {
+                    const id = delBtn.dataset.id;
+                    if (!confirm(`Rezervasyon #${id} kalıcı olarak silinsin mi?`)) return;
+                    delBtn.disabled = true;
+                    try {
+                        const res = await fetch(`/api/Reservations/${id}`, { method: "DELETE", headers: { "Accept": "application/json" } });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok) {
+                            window.showCafeToast(data.message || "Rezervasyon silinemedi.", "error");
+                            delBtn.disabled = false;
+                            return;
+                        }
+                        window.showCafeToast(data.message || `Rezervasyon #${id} silindi.`, "success");
+                        await loadReservations();
+                    } catch {
+                        window.showCafeToast("API bağlantısı kurulamadı.", "error");
+                        delBtn.disabled = false;
+                    }
+                }
+            });
+        }
+
+        if (gamesBody) {
+            gamesBody.addEventListener("click", async (e) => {
+                const stepBtn = e.target.closest(".js-stock-step");
+                if (stepBtn) {
+                    const id = parseInt(stepBtn.dataset.id || "0", 10);
+                    const delta = parseInt(stepBtn.dataset.delta || "0", 10);
+                    const game = allGames.find(g => g.id === id);
+                    if (!game) return;
+
+                    const nextAvail = Math.max(0, Math.min(game.totalCopies, game.availableCopies + delta));
+                    if (nextAvail === game.availableCopies) return;
+
+                    stepBtn.disabled = true;
+                    try {
+                        const res = await fetch(`/api/BoardGames/${id}`, {
+                            method: "PUT",
+                            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                            body: JSON.stringify({
+                                title: game.title,
+                                description: game.description,
+                                imageUrl: game.imageUrl,
+                                wikiPageId: game.wikiPageId,
+                                minPlayers: game.minPlayers,
+                                maxPlayers: game.maxPlayers,
+                                playTimeMinutes: game.playTimeMinutes,
+                                totalCopies: game.totalCopies,
+                                availableCopies: nextAvail,
+                                categoryId: game.categoryId
+                            })
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok) {
+                            window.showCafeToast(data.message || "Stok güncellenemedi.", "error");
+                            return;
+                        }
+                        window.showCafeToast(`"${game.title}" müsait stoğu ${nextAvail}/${game.totalCopies} olarak güncellendi.`, "success");
+                        await loadGames();
+                    } catch {
+                        window.showCafeToast("API bağlantısı kurulamadı.", "error");
+                    }
+                    return;
+                }
+
+                const editBtn = e.target.closest(".js-game-edit-btn");
+                if (editBtn) {
+                    const id = parseInt(editBtn.dataset.id || "0", 10);
+                    const game = allGames.find(g => g.id === id);
+                    if (!game) return;
+
+                    document.getElementById("editGameId").value = game.id;
+                    document.getElementById("editGameTitle").value = game.title || "";
+                    document.getElementById("editGameCategory").value = game.categoryId;
+                    document.getElementById("editGameMinPlayers").value = game.minPlayers;
+                    document.getElementById("editGameMaxPlayers").value = game.maxPlayers;
+                    document.getElementById("editGamePlayTime").value = game.playTimeMinutes;
+                    document.getElementById("editGameTotalCopies").value = game.totalCopies;
+                    document.getElementById("editGameAvailableCopies").value = game.availableCopies;
+                    document.getElementById("editGameImageUrl").value = game.imageUrl || "";
+                    document.getElementById("editGameWikiId").value = game.wikiPageId || "";
+                    document.getElementById("editGameDescription").value = game.description || "";
+
+                    const modalEl = document.getElementById("editGameModal");
+                    if (modalEl && window.bootstrap) {
+                        window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                    }
+                    return;
+                }
+
+                const delBtn = e.target.closest(".js-game-delete-btn");
+                if (delBtn) {
+                    const id = parseInt(delBtn.dataset.id || "0", 10);
+                    const game = allGames.find(g => g.id === id);
+                    if (!confirm(`"${game?.title || "#" + id}" oyunu katalogdan silinsin mi?`)) return;
+                    delBtn.disabled = true;
+                    try {
+                        const res = await fetch(`/api/BoardGames/${id}`, { method: "DELETE" });
+                        if (!res.ok) {
+                            const data = await res.json().catch(() => ({}));
+                            window.showCafeToast(data.message || "Oyun silinemedi.", "error");
+                            delBtn.disabled = false;
+                            return;
+                        }
+                        window.showCafeToast(`"${game?.title || "Oyun"}" silindi.`, "success");
+                        await loadGames();
+                    } catch {
+                        window.showCafeToast("API bağlantısı kurulamadı.", "error");
+                        delBtn.disabled = false;
+                    }
+                }
+            });
+        }
+
+        const addGameForm = document.getElementById("adminAddGameForm");
+        if (addGameForm) {
+            addGameForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const payload = {
+                    title: document.getElementById("newGameTitle").value.trim(),
+                    categoryId: parseInt(document.getElementById("newGameCategory").value, 10),
+                    playTimeMinutes: parseInt(document.getElementById("newGamePlayTime").value, 10),
+                    minPlayers: parseInt(document.getElementById("newGameMinPlayers").value, 10),
+                    maxPlayers: parseInt(document.getElementById("newGameMaxPlayers").value, 10),
+                    totalCopies: parseInt(document.getElementById("newGameTotalCopies").value, 10),
+                    availableCopies: parseInt(document.getElementById("newGameAvailableCopies").value, 10),
+                    imageUrl: document.getElementById("newGameImageUrl").value.trim() || null,
+                    wikiPageId: document.getElementById("newGameWikiId").value.trim() || null,
+                    description: document.getElementById("newGameDescription").value.trim() || null
+                };
+
+                try {
+                    const res = await fetch("/api/BoardGames", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                        window.showCafeToast(data.message || "Oyun eklenemedi. Alanları kontrol edin.", "error");
+                        return;
+                    }
+                    window.showCafeToast(`"${data.title}" kataloğa eklendi.`, "success");
+                    addGameForm.reset();
+                    await loadGames();
+                } catch {
+                    window.showCafeToast("API bağlantısı kurulamadı.", "error");
+                }
+            });
+        }
+
+        const editGameForm = document.getElementById("adminEditGameForm");
+        if (editGameForm) {
+            editGameForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const id = document.getElementById("editGameId").value;
+                const payload = {
+                    title: document.getElementById("editGameTitle").value.trim(),
+                    categoryId: parseInt(document.getElementById("editGameCategory").value, 10),
+                    minPlayers: parseInt(document.getElementById("editGameMinPlayers").value, 10),
+                    maxPlayers: parseInt(document.getElementById("editGameMaxPlayers").value, 10),
+                    playTimeMinutes: parseInt(document.getElementById("editGamePlayTime").value, 10),
+                    totalCopies: parseInt(document.getElementById("editGameTotalCopies").value, 10),
+                    availableCopies: parseInt(document.getElementById("editGameAvailableCopies").value, 10),
+                    imageUrl: document.getElementById("editGameImageUrl").value.trim() || null,
+                    wikiPageId: document.getElementById("editGameWikiId").value.trim() || null,
+                    description: document.getElementById("editGameDescription").value.trim() || null
+                };
+
+                try {
+                    const res = await fetch(`/api/BoardGames/${id}`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                        window.showCafeToast(data.message || "Oyun güncellenemedi.", "error");
+                        return;
+                    }
+                    const modalEl = document.getElementById("editGameModal");
+                    if (modalEl && window.bootstrap) {
+                        window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+                    }
+                    window.showCafeToast(`"${data.title}" güncellendi.`, "success");
+                    await loadGames();
+                } catch {
+                    window.showCafeToast("API bağlantısı kurulamadı.", "error");
+                }
+            });
+        }
+
+        const wikiForm = document.getElementById("adminWikiImportForm");
+        if (wikiForm) {
+            wikiForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const title = document.getElementById("wikiGameTitle").value.trim();
+                window.showCafeToast(`"${title}" için Wikipedia içe aktarma arayüzü hazır; backend ucu eklendiğinde otomatik bağlanacaktır.`, "info");
+            });
+        }
+
+        const addTableForm = document.getElementById("adminAddTableForm");
+        if (addTableForm) {
+            addTableForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                window.showCafeToast("Masa ekleme formu hazır; backend masa yönetimi ucu eklendiğinde otomatik bağlanacaktır.", "info");
+            });
+        }
+
+        document.querySelectorAll(".js-table-update-btn, .js-table-toggle-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                window.showCafeToast("Masa kapasitesi/durum arayüzü hazır; backend masa yönetimi ucu eklendiğinde otomatik bağlanacaktır.", "info");
+            });
+        });
+
+        if (refreshAllBtn) {
+            refreshAllBtn.addEventListener("click", async () => {
+                await Promise.all([loadReservations(), loadGames()]);
+                window.showCafeToast("Yönetim paneli verileri yenilendi.", "info");
+            });
+        }
+
+        loadReservations();
+        loadGames();
+    }
 });

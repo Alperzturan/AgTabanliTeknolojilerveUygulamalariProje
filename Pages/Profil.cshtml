@@ -29,6 +29,12 @@
             <a asp-page="/Rezervasyon" class="btn-clear-filters justify-content-center text-decoration-none">
                 <i class="bi bi-plus-circle"></i> Yeni Rezervasyon Oluştur
             </a>
+            @if (User.IsInRole("Employee"))
+            {
+                <a asp-page="/YonetimPaneli" class="btn-shape btn-color text-dark text-decoration-none py-2 fw-semibold">
+                    <i class="bi bi-shield-lock-fill me-1"></i> Gamemaster Yönetim Paneli
+                </a>
+            }
         </div>
     </div>
 </div>
