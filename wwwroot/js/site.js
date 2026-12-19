@@ -1049,37 +1049,198 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
 
+        // ===== Wikipedia API'den Oyun Çekme =====
         const wikiForm = document.getElementById("adminWikiImportForm");
+        const wikiImportInfo = document.getElementById("wikiImportInfo");
         if (wikiForm) {
-            wikiForm.addEventListener("submit", (e) => {
+            wikiForm.addEventListener("submit", async (e) => {
                 e.preventDefault();
-                const title = document.getElementById("wikiGameTitle").value.trim();
-                window.showCafeToast(`"${title}" için Wikipedia içe aktarma arayüzü hazır; backend ucu eklendiğinde otomatik bağlanacaktır.`, "info");
+                const submitBtn = wikiForm.querySelector("button[type=submit]");
+                const payload = {
+                    title: document.getElementById("wikiGameTitle").value.trim(),
+                    categoryId: parseInt(document.getElementById("wikiGameCategory").value, 10),
+                    totalCopies: parseInt(document.getElementById("wikiGameCopies").value, 10)
+                };
+
+                if (submitBtn) submitBtn.disabled = true;
+                try {
+                    const res = await fetch("/api/BoardGames/import-wiki", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                        window.showCafeToast(data.message || "Wikipedia'dan oyun çekilemedi.", "error");
+                        return;
+                    }
+                    window.showCafeToast(`"${data.title}" Wikipedia'dan çekilip kataloğa eklendi.`, "success");
+                    if (wikiImportInfo) {
+                        wikiImportInfo.className = "alert alert-success border mt-3 mb-0 small";
+                        wikiImportInfo.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i> <strong>${escapeHtml(data.title)}</strong> başarıyla eklendi (${data.minPlayers}-${data.maxPlayers} oyuncu, ${data.playTimeMinutes} dk, ${data.totalCopies} kopya).`;
+                    }
+                    wikiForm.reset();
+                    await loadGames();
+                } catch {
+                    window.showCafeToast("API bağlantısı kurulamadı.", "error");
+                } finally {
+                    if (submitBtn) submitBtn.disabled = false;
+                }
             });
         }
+
+        // ===== Masa Yönetimi (Listeleme, Ekleme, Kapasite & Aktif/Pasif) =====
+        const tablesBody = document.getElementById("adminTablesBody");
+        const statTables = document.getElementById("adminStatTables");
+
+        const renderTables = (tables) => {
+            if (statTables) {
+                const activeCount = tables.filter(t => t.isActive).length;
+                statTables.textContent = `${activeCount} / ${tables.length}`;
+            }
+            if (!tablesBody) return;
+            if (tables.length === 0) {
+                tablesBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">Henüz masa eklenmemiş.</td></tr>';
+                return;
+            }
+            tablesBody.innerHTML = tables.map(t => `
+                <tr data-table-id="${t.id}">
+                    <td class="fw-bold">Masa ${t.tableNumber}</td>
+                    <td><span class="badge bg-dark">${t.capacity} Kişilik</span></td>
+                    <td>
+                        <span class="stock-pill ${t.isActive ? "stock-available" : "stock-out"}">
+                            ${t.isActive ? "Aktif" : "Pasif"}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex align-items-center gap-2">
+                            <input type="number"
+                                   class="form-control form-control-sm js-table-capacity-input"
+                                   style="width: 72px;"
+                                   min="2"
+                                   max="20"
+                                   value="${t.capacity}"
+                                   aria-label="Masa ${t.tableNumber} Kapasite" />
+                            <button type="button" class="btn btn-sm btn-outline-dark js-table-update-btn" data-table-id="${t.id}">
+                                Güncelle
+                            </button>
+                            <button type="button" class="btn btn-sm ${t.isActive ? "btn-outline-danger" : "btn-outline-success"} js-table-toggle-btn" data-table-id="${t.id}">
+                                ${t.isActive ? "Pasife Al" : "Aktifleştir"}
+                            </button>
+                        </div>
+                    </td>
+                </tr>`).join("");
+        };
+
+        const loadTables = async () => {
+            try {
+                const res = await fetch("/api/CafeTables", { headers: { "Accept": "application/json" } });
+                if (!res.ok) throw new Error();
+                const tables = await res.json();
+                renderTables(tables);
+            } catch {
+                window.showCafeToast("Masa listesi yenilenemedi.", "error");
+            }
+        };
 
         const addTableForm = document.getElementById("adminAddTableForm");
         if (addTableForm) {
-            addTableForm.addEventListener("submit", (e) => {
+            addTableForm.addEventListener("submit", async (e) => {
                 e.preventDefault();
-                window.showCafeToast("Masa ekleme formu hazır; backend masa yönetimi ucu eklendiğinde otomatik bağlanacaktır.", "info");
+                const submitBtn = addTableForm.querySelector("button[type=submit]");
+                const payload = {
+                    tableNumber: parseInt(document.getElementById("newTableNumber").value, 10),
+                    capacity: parseInt(document.getElementById("newTableCapacity").value, 10)
+                };
+
+                if (submitBtn) submitBtn.disabled = true;
+                try {
+                    const res = await fetch("/api/CafeTables", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                        window.showCafeToast(data.message || "Masa eklenemedi.", "error");
+                        return;
+                    }
+                    window.showCafeToast(`Masa ${data.tableNumber} (${data.capacity} kişilik) eklendi.`, "success");
+                    addTableForm.reset();
+                    await loadTables();
+                } catch {
+                    window.showCafeToast("API bağlantısı kurulamadı.", "error");
+                } finally {
+                    if (submitBtn) submitBtn.disabled = false;
+                }
             });
         }
 
-        document.querySelectorAll(".js-table-update-btn, .js-table-toggle-btn").forEach(btn => {
-            btn.addEventListener("click", () => {
-                window.showCafeToast("Masa kapasitesi/durum arayüzü hazır; backend masa yönetimi ucu eklendiğinde otomatik bağlanacaktır.", "info");
+        if (tablesBody) {
+            tablesBody.addEventListener("click", async (e) => {
+                const updateBtn = e.target.closest(".js-table-update-btn");
+                if (updateBtn) {
+                    const id = updateBtn.dataset.tableId;
+                    const row = updateBtn.closest("tr");
+                    const capInput = row?.querySelector(".js-table-capacity-input");
+                    const capacity = parseInt(capInput?.value || "0", 10);
+
+                    updateBtn.disabled = true;
+                    try {
+                        const res = await fetch(`/api/CafeTables/${id}`, {
+                            method: "PUT",
+                            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                            body: JSON.stringify({ capacity })
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok) {
+                            window.showCafeToast(data.message || "Masa kapasitesi güncellenemedi.", "error");
+                            return;
+                        }
+                        window.showCafeToast(`Masa ${data.tableNumber} kapasitesi ${data.capacity} kişi olarak güncellendi.`, "success");
+                        await loadTables();
+                    } catch {
+                        window.showCafeToast("API bağlantısı kurulamadı.", "error");
+                    } finally {
+                        updateBtn.disabled = false;
+                    }
+                    return;
+                }
+
+                const toggleBtn = e.target.closest(".js-table-toggle-btn");
+                if (toggleBtn) {
+                    const id = toggleBtn.dataset.tableId;
+                    toggleBtn.disabled = true;
+                    try {
+                        const res = await fetch(`/api/CafeTables/${id}/toggle`, {
+                            method: "PATCH",
+                            headers: { "Accept": "application/json" }
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok) {
+                            window.showCafeToast(data.message || "Masa durumu değiştirilemedi.", "error");
+                            return;
+                        }
+                        window.showCafeToast(`Masa ${data.tableNumber} ${data.isActive ? "aktifleştirildi" : "pasife alındı"}.`, "success");
+                        await loadTables();
+                    } catch {
+                        window.showCafeToast("API bağlantısı kurulamadı.", "error");
+                    } finally {
+                        toggleBtn.disabled = false;
+                    }
+                }
             });
-        });
+        }
 
         if (refreshAllBtn) {
             refreshAllBtn.addEventListener("click", async () => {
-                await Promise.all([loadReservations(), loadGames()]);
+                await Promise.all([loadReservations(), loadGames(), loadTables()]);
                 window.showCafeToast("Yönetim paneli verileri yenilendi.", "info");
             });
         }
 
         loadReservations();
         loadGames();
+        loadTables();
     }
 });

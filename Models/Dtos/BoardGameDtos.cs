@@ -47,4 +47,17 @@ namespace Michelangelo_s_Board_Game_Cafe.Models.Dtos
     }
 
     public class UpdateBoardGameDto : CreateBoardGameDto { }
+
+    public class ImportWikiBoardGameDto
+    {
+        [Required(ErrorMessage = "Oyun adı zorunludur.")]
+        [MaxLength(150)]
+        public string Title { get; set; } = string.Empty;
+
+        [Required]
+        public int CategoryId { get; set; }
+
+        [Range(1, 50, ErrorMessage = "Başlangıç kopya adedi 1-50 arasında olmalıdır.")]
+        public int TotalCopies { get; set; } = 2;
+    }
 }
