@@ -1,6 +1,7 @@
 using Michelangelo_s_Board_Game_Cafe.Data;
 using Michelangelo_s_Board_Game_Cafe.Models;
 using Michelangelo_s_Board_Game_Cafe.Models.Dtos;
+using Michelangelo_s_Board_Game_Cafe.Services.Wikipedia;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,10 +13,12 @@ namespace Michelangelo_s_Board_Game_Cafe.Controllers
     public class BoardGamesController : ControllerBase
     {
         private readonly CafeDbContext _context;
+        private readonly IWikipediaService _wikipediaService;
 
-        public BoardGamesController(CafeDbContext context)
+        public BoardGamesController(CafeDbContext context, IWikipediaService wikipediaService)
         {
             _context = context;
+            _wikipediaService = wikipediaService;
         }
 
         // GET: api/BoardGames?categoryId=1&search=catan&players=4
@@ -134,6 +137,58 @@ namespace Michelangelo_s_Board_Game_Cafe.Controllers
             await _context.SaveChangesAsync();
 
             return Ok(MapToDto(game, category.Name));
+        }
+
+        // POST: api/BoardGames/import-wiki
+        [HttpPost("import-wiki")]
+        [Authorize(Roles = "Employee")]
+        [ProducesResponseType(typeof(BoardGameDto), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        public async Task<ActionResult<BoardGameDto>> ImportFromWiki(
+            [FromBody] ImportWikiBoardGameDto dto,
+            CancellationToken ct)
+        {
+            var requestedTitle = dto.Title.Trim();
+
+            var category = await _context.Categories.FindAsync([dto.CategoryId], ct);
+            if (category == null)
+                return BadRequest(new { message = $"CategoryId={dto.CategoryId} geçersiz." });
+
+            var exists = await _context.BoardGames
+                .AnyAsync(g => EF.Functions.ILike(g.Title, requestedTitle), ct);
+            if (exists)
+                return Conflict(new { message = $"\"{requestedTitle}\" katalogda zaten mevcut." });
+
+            var wikiInfo = await _wikipediaService.GetGameInfoAsync(requestedTitle, ct);
+            if (wikiInfo == null)
+                return NotFound(new { message = $"Wikipedia'da \"{requestedTitle}\" için bilgi bulunamadı." });
+
+            var finalTitle = string.IsNullOrWhiteSpace(wikiInfo.Title) ? requestedTitle : wikiInfo.Title.Trim();
+
+            var minPlayers = Math.Clamp(wikiInfo.MinPlayers ?? 2, 1, 50);
+            var maxPlayers = Math.Clamp(Math.Max(minPlayers, wikiInfo.MaxPlayers ?? 4), 1, 50);
+            var playTime = Math.Clamp(wikiInfo.PlayTimeMinutes ?? 45, 5, 600);
+
+            var game = new BoardGame
+            {
+                Title = finalTitle,
+                Description = wikiInfo.Description,
+                ImageUrl = wikiInfo.ImageUrl,
+                WikiPageId = wikiInfo.WikiPageId,
+                MinPlayers = minPlayers,
+                MaxPlayers = maxPlayers,
+                PlayTimeMinutes = playTime,
+                TotalCopies = dto.TotalCopies,
+                AvailableCopies = dto.TotalCopies,
+                CategoryId = dto.CategoryId
+            };
+
+            _context.BoardGames.Add(game);
+            await _context.SaveChangesAsync(ct);
+
+            return CreatedAtAction(nameof(GetById), new { id = game.Id }, MapToDto(game, category.Name));
         }
 
         // DELETE: api/BoardGames/5
