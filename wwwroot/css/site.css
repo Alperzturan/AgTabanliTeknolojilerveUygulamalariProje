@@ -1305,6 +1305,10 @@ select.form-select::picker-icon {
         gap: 8px;
     }
 
+    .list-items-shape .text-box {
+        width: 100%;
+    }
+
     .detail-cover-col {
         flex: none;
         width: 100%;
