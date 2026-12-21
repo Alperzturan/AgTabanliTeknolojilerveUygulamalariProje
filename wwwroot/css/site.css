@@ -1,8 +1,18 @@
+html, body {
+  overflow-x: clip;
+}
+
 body {
   background-color: #FAF6F0;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+}
+
+.active-nav-link {
+  color: #D97706 !important;
+  font-weight: 700;
+  border-bottom: 2px solid #D97706;
 }
 
 .text-box{
@@ -1295,6 +1305,10 @@ select.form-select::picker-icon {
         gap: 8px;
     }
 
+    .list-items-shape .text-box {
+        width: 100%;
+    }
+
     .detail-cover-col {
         flex: none;
         width: 100%;
@@ -1336,5 +1350,67 @@ select.form-select::picker-icon {
 
     .gm-kpi-grid {
         grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hidden-info {
+        opacity: 1;
+        max-height: 120px;
+        margin-top: 6px;
+        justify-content: center;
+    }
+
+    .reservation-section,
+    .gm-panel-box {
+        padding: 14px;
+    }
+
+    .reservation-games-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .res-search-input {
+        flex: 1;
+        width: auto;
+    }
+
+    .gm-tabs .nav-link {
+        padding: 6px 12px;
+        font-size: 0.88rem;
+    }
+
+    .footer {
+        text-align: center;
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .navbar-brand {
+        font-size: 1rem;
+        white-space: normal;
+        max-width: 78%;
+    }
+
+    .game-cards {
+        width: 100%;
+        max-width: 340px;
+    }
+
+    .table-selection-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .gm-kpi-card {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .cafe-toast-container {
+        right: 10px;
+        left: 10px;
+        bottom: 12px;
+        width: auto;
+        max-width: none;
     }
 }

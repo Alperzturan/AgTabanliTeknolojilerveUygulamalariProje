@@ -5,30 +5,35 @@
 }
 
 <form class="membership-box" method="post">
-    <h1>Giriş Yap</h1>
+    <h2 class="fw-bold mb-1">Giriş Yap</h2>
+    <p class="text-muted small mb-3">Hesabınıza giriş yaparak masa ve kutu oyunu rezervasyonu oluşturabilirsiniz.</p>
 
-     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <div asp-validation-summary="ModelOnly" class="text-danger small w-100 mb-2"></div>
 
-    <div class="d-flex flex-column mx-4 my-3 justify-content-center">
-        <div class="form-floating">
-            <input asp-for="Input.Email" class="form-control"  required type="email" id="email" placeholder="">
-            <label asp-for="Input.Email" for="email">e-mail</label>
-            <span asp-validation-for="Input.Email"  class="text-danger"></span>
+    <div class="w-100 d-flex flex-column gap-2 my-2">
+        <div class="form-floating m-0">
+            <input asp-for="Input.Email" class="form-control" required type="email" id="email" placeholder="ornek@mail.com">
+            <label asp-for="Input.Email" for="email">E-posta</label>
+            <span asp-validation-for="Input.Email" class="text-danger small"></span>
         </div>
-        <div class="form-floating">
-            <input asp-for="Input.Password" class="form-control" required type="password" id="pw" placeholder="">
-            <label asp-for="Input.Password" for="pw">şifre</label>
-            <span asp-validation-for="Input.Password" class="text-danger"></span>
+        <div class="form-floating m-0">
+            <input asp-for="Input.Password" class="form-control" required type="password" id="pw" placeholder="Şifre">
+            <label asp-for="Input.Password" for="pw">Şifre</label>
+            <span asp-validation-for="Input.Password" class="text-danger small"></span>
         </div>
-        <div class="m-2 form-check">
+        <div class="form-check my-1">
             <input asp-for="Input.RememberMe" type="checkbox" class="form-check-input" id="rememberMe">
             <label class="form-check-label" for="rememberMe">Beni Hatırla</label>
-        </div>          
+        </div>
     </div>
-    <button class="btn-color btn-shape m-0" type="submit">Giriş Yap</button>
-    <div class="d-flex my-2">
-        <p class="d-flex align-items-center flex-grow-1 m-0 px-1">Henüz üye değil misin?</p>
-        <button class="btn-color btn-shape" type="button" onclick="location.href='/Kaydol'" formnovalidate>Kayıt Ol</button>
+
+    <button class="btn-color-detail btn-shape w-100 m-0 py-2 fw-semibold" type="submit">
+        <i class="bi bi-box-arrow-in-right me-1"></i> Giriş Yap
+    </button>
+
+    <div class="d-flex flex-wrap align-items-center justify-content-center gap-2 mt-3 pt-2 border-top w-100">
+        <span class="small text-muted">Henüz üye değil misin?</span>
+        <a class="btn-clear-filters text-decoration-none" asp-page="/Kaydol">Kayıt Ol</a>
     </div>
 </form>
 

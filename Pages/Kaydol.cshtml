@@ -5,41 +5,46 @@
 }
 
 <form class="membership-box" method="post">
-    <h1>Kayıt Ol</h1>
+    <h2 class="fw-bold mb-1">Kayıt Ol</h2>
+    <p class="text-muted small mb-3">Michelangelo's Board Game Cafe'ye katılın, masanızı ve oyunlarınızı kolayca ayırtın.</p>
 
-    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <div asp-validation-summary="ModelOnly" class="text-danger small w-100 mb-2"></div>
 
-    <div class="d-flex flex-column mx-4 my-3 justify-content-center">
-        <div class="form-floating">
-            <input asp-for="Input.FullName" class="form-control"  required type="text" id="ad" placeholder="">
-            <label asp-for="Input.FullName" for="ad">ad-soyad</label>
-            <span asp-validation-for="Input.FullName" class="text-danger"></span>
+    <div class="w-100 d-flex flex-column gap-2 my-2">
+        <div class="form-floating m-0">
+            <input asp-for="Input.FullName" class="form-control" required type="text" id="ad" placeholder="Ad Soyad">
+            <label asp-for="Input.FullName" for="ad">Ad Soyad</label>
+            <span asp-validation-for="Input.FullName" class="text-danger small"></span>
         </div>
-        <div class="form-floating">
-            <input asp-for="Input.Email" class="form-control" required type="email" id="email" placeholder="">
-            <label asp-for="Input.Email" for="email">e-mail</label>
-            <span  asp-validation-for="Input.Email" class="text-danger"></span>
+        <div class="form-floating m-0">
+            <input asp-for="Input.Email" class="form-control" required type="email" id="email" placeholder="ornek@mail.com">
+            <label asp-for="Input.Email" for="email">E-posta</label>
+            <span asp-validation-for="Input.Email" class="text-danger small"></span>
         </div>
-        <div class="form-floating">
-            <input asp-for="Input.Phone" class="form-control"  type="tel" id="tel" placeholder="">
-            <label asp-for="Input.Phone" for="tel">telefon numarası</label>
-            <span asp-validation-for="Input.Phone" class="text-danger"></span>
+        <div class="form-floating m-0">
+            <input asp-for="Input.Phone" class="form-control" type="tel" id="tel" placeholder="05XX XXX XX XX">
+            <label asp-for="Input.Phone" for="tel">Telefon Numarası</label>
+            <span asp-validation-for="Input.Phone" class="text-danger small"></span>
         </div>
-        <div class="form-floating">
-            <input asp-for="Input.Password" class="form-control"  required minlength="6" type="password" id="pw" placeholder="">
-            <label asp-for="Input.Password" for="pw">şifre</label>
-            <span asp-validation-for="Input.Password" class="text-danger"></span>
+        <div class="form-floating m-0">
+            <input asp-for="Input.Password" class="form-control" required minlength="6" type="password" id="pw" placeholder="Şifre">
+            <label asp-for="Input.Password" for="pw">Şifre</label>
+            <span asp-validation-for="Input.Password" class="text-danger small"></span>
         </div>
-        <div class="form-floating">
-            <input asp-for="Input.ConfirmPassword" class="form-control" required type="password" id="pw-kontrol" placeholder="-">
-            <label  asp-for="Input.ConfirmPassword"  for="pw-kontrol">şifre(tekrar)</label>
-            <span  asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
-        </div>          
+        <div class="form-floating m-0">
+            <input asp-for="Input.ConfirmPassword" class="form-control" required type="password" id="pw-kontrol" placeholder="Şifre (Tekrar)">
+            <label asp-for="Input.ConfirmPassword" for="pw-kontrol">Şifre (Tekrar)</label>
+            <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+        </div>
     </div>
-    <button class="btn-color btn-shape" type="submit">Kayıt Ol</button>
-    <div class="d-flex my-2">
-        <p class="d-flex align-items-center flex-grow-1 m-0 px-1">Zaten bir hesabın var mı?</p>
-        <button class="btn-color btn-shape" type="button" onclick="location.href='/GirisYap'" formnovalidate>Giriş Yap</button>
+
+    <button class="btn-color-detail btn-shape w-100 m-0 py-2 fw-semibold" type="submit">
+        <i class="bi bi-person-plus me-1"></i> Kayıt Ol
+    </button>
+
+    <div class="d-flex flex-wrap align-items-center justify-content-center gap-2 mt-3 pt-2 border-top w-100">
+        <span class="small text-muted">Zaten bir hesabın var mı?</span>
+        <a class="btn-clear-filters text-decoration-none" asp-page="/GirisYap">Giriş Yap</a>
     </div>
 </form>
 

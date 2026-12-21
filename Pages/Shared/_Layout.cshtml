@@ -2,6 +2,9 @@
 @using Michelangelo_s_Board_Game_Cafe.Models
 @inject UserManager<AppUser> UserManager
 
+@{
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+}
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -16,79 +19,54 @@
 </head>
 <body>
     <header>
-        <nav class="
-            navbar 
-            navbar-expand-sm
-            navbar-toggleable-sm 
-            navbar-dark 
-            border-bottom 
-            box-shadow 
-            mb-3">
+        <nav class="navbar navbar-expand-lg navbar-dark border-bottom box-shadow mb-3">
             <div class="container">
-                <a class="
-                    navbar-brand 
-                    text-light" asp-area="" asp-page="/Index">Michelangelo's Board Game Cafe</a>
-                <button class="
-                    navbar-toggler 
-                    btn-color 
-                    navbar-toggler-transition-2" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <a class="navbar-brand text-light fw-semibold" asp-area="" asp-page="/Index">Michelangelo's Board Game Cafe</a>
+                <button class="navbar-toggler btn-color" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="
-                    navbar-collapse 
-                    collapse 
-                    d-sm-inline-flex 
-                    justify-content-between 
-                    align-items-center">
-                    <ul class="
-                        m-0 
-                        list-unstyled 
-                        d-flex 
-                        flex-column 
-                        flex-sm-row
-                        justify-content-evenly 
-                        align-items-center 
-                        flex-grow-1">
+                <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between align-items-center py-2 py-lg-0">
+                    <ul class="m-0 list-unstyled d-flex flex-column flex-lg-row justify-content-evenly align-items-center flex-grow-1 gap-1 gap-lg-0">
                         <li class="nav-item">
-                            <a class="link-item nav-link" asp-area="" asp-page="/Index">Ana Sayfa</a>
+                            <a class="link-item nav-link @(currentPage == "/Index" ? "active-nav-link" : "")" asp-area="" asp-page="/Index">Ana Sayfa</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-page="/Oyunlar">Oyunlar</a>
+                            <a class="nav-link @(currentPage == "/Oyunlar" || currentPage == "/OyunDetay" ? "active-nav-link" : "")" asp-area="" asp-page="/Oyunlar">Oyunlar</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-page="/Rezervasyon">Rezervasyon</a>
+                            <a class="nav-link @(currentPage == "/Rezervasyon" || currentPage == "/Rezervasyonlarim" ? "active-nav-link" : "")" asp-area="" asp-page="/Rezervasyon">Rezervasyon</a>
                         </li>
                         @if (User.IsInRole("Employee"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-warning fw-semibold" asp-area="" asp-page="/YonetimPaneli">
+                                <a class="nav-link text-warning fw-semibold @(currentPage == "/YonetimPaneli" ? "active-nav-link" : "")" asp-area="" asp-page="/YonetimPaneli">
                                     <i class="bi bi-shield-lock"></i> Yönetim Paneli
                                 </a>
                             </li>
                         }
                     </ul>
-                     <!--Login Sonrası Butonlar Değişir-->    
-                        <div>
-                    <ul class="list-items-shape">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            AppUser? currentUser = await UserManager.GetUserAsync(User);
-                            <li class="btn-shape btn-color">
-                                <a class="nav-link text-dark" asp-area="" asp-page="/Profil">
-                                    👤 @(currentUser?.FullName ?? User.Identity.Name)
-                                </a>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="btn-shape btn-color">
-                                <a class="nav-link text-dark" asp-area="" asp-page="/Kaydol">Kaydol</a>
-                            </li>
-                            <li class="btn-shape btn-color">
-                                <a class="nav-link text-dark" asp-area="" asp-page="/GirisYap">Giriş Yap</a>
-                            </li>
-                        }
-                    </ul>
+                    <!--Login Sonrası Butonlar Değişir-->
+                    <div class="mt-2 mt-lg-0">
+                        <ul class="list-items-shape justify-content-center">
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                AppUser? currentUser = await UserManager.GetUserAsync(User);
+                                <li class="btn-shape btn-color">
+                                    <a class="nav-link text-dark py-1 px-2" asp-area="" asp-page="/Profil">
+                                        👤 @(currentUser?.FullName ?? User.Identity.Name)
+                                    </a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="btn-shape btn-color">
+                                    <a class="nav-link text-dark py-1 px-2" asp-area="" asp-page="/Kaydol">Kaydol</a>
+                                </li>
+                                <li class="btn-shape btn-color">
+                                    <a class="nav-link text-dark py-1 px-2" asp-area="" asp-page="/GirisYap">Giriş Yap</a>
+                                </li>
+                            }
+                        </ul>
                     </div>
                 </div>
             </div>
