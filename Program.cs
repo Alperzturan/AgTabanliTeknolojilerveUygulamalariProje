@@ -49,7 +49,14 @@ builder.Services.AddHttpClient<IWikipediaService, WikipediaService>(client =>
 });
 
 //DB CONNECTION
-var connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION");
+var connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION")
+    ?? builder.Configuration.GetConnectionString("DefaultConnection");
+
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "Veritabanı bağlantı dizesi bulunamadı. Lütfen .env dosyasında DB_CONNECTION veya yapılandırmada ConnectionStrings:DefaultConnection değerini tanımlayın.");
+}
 
 builder.Services.AddDbContext<CafeDbContext>(options =>
     options.UseNpgsql(connectionString));
