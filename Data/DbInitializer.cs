@@ -25,20 +25,36 @@ namespace Michelangelo_s_Board_Game_Cafe.Data
                 }
             }
 
-            var adminEmail = "admin@michelangelo.com";
-            if (await userManager.FindByEmailAsync(adminEmail) == null)
+            var logger = scope.ServiceProvider
+                .GetRequiredService<ILoggerFactory>()
+                .CreateLogger("DbInitializer");
+
+            var adminEmail = Environment.GetEnvironmentVariable("ADMIN_EMAIL");
+            var adminPassword = Environment.GetEnvironmentVariable("ADMIN_PASSWORD");
+            var adminFullName = Environment.GetEnvironmentVariable("ADMIN_FULLNAME") ?? "Gamemaster Admin";
+
+            if (string.IsNullOrWhiteSpace(adminEmail) || string.IsNullOrWhiteSpace(adminPassword))
+            {
+                logger.LogWarning("ADMIN_EMAIL veya ADMIN_PASSWORD tanımlı değil; varsayılan yönetici hesabı oluşturulmadı.");
+            }
+            else if (await userManager.FindByEmailAsync(adminEmail) == null)
             {
                 var adminUser = new AppUser
                 {
                     UserName = adminEmail,
                     Email = adminEmail,
-                    FullName = "Gamemaster Admin"
+                    FullName = adminFullName
                 };
 
-                var result = await userManager.CreateAsync(adminUser, "admin123");
+                var result = await userManager.CreateAsync(adminUser, adminPassword);
                 if (result.Succeeded)
                 {
                     await userManager.AddToRoleAsync(adminUser, "Employee");
+                }
+                else
+                {
+                    logger.LogWarning("Yönetici hesabı oluşturulamadı: {Errors}",
+                        string.Join(", ", result.Errors.Select(e => e.Description)));
                 }
             }
 
