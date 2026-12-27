@@ -12,21 +12,17 @@
     }
 }
 
-<div class="text-box text-center ">
+<div class="text-box home-hero-box text-center mx-0 my-4">
     <h1 class="fw-bold">Michelangelo's Board Game Cafe</h1>
     <p class="lead">Çeşitli oyunlar oynayabileceğiniz kafemizi daha kolay keşfedebilmeniz ve sıkıntı çekmeden masa rezerve edebilmeniz için geliştirdiğimiz websitemize hoşgeldiniz</p>
-    <div class="list-items-shape">
-        <button class="btn-color btn-shape">
-            <a class="text-decoration-none text-color" asp-area="" asp-page="/Oyunlar">Oyunları İncele</a>
-        </button>
-        <button class="btn-color btn-shape">
-            <a class="text-decoration-none text-color" asp-area="" asp-page="/Rezervasyon">Masa Rezerve Et</a> 
-        </button>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a class="btn-color btn-shape text-decoration-none text-color fw-semibold px-3 py-2 m-0" asp-area="" asp-page="/Oyunlar">Oyunları İncele</a>
+        <a class="btn-color btn-shape text-decoration-none text-color fw-semibold px-3 py-2 m-0" asp-area="" asp-page="/Rezervasyon">Masa Rezerve Et</a>
     </div>
 </div>
 
 <!-- Canlı Masa & Oyun Müsaitlik Önizleme Bileşeni (Web API Entegreli) -->
-<section id="availabilityPreviewWidget" class="availability-preview-card mx-auto my-4">
+<section id="availabilityPreviewWidget" class="availability-preview-card mx-0 my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
             <h3 class="fw-bold mb-0">
@@ -96,69 +92,41 @@
 
         <div class="row g-3">
             <div class="col-md-5">
-                <div class="small fw-bold mb-2 text-uppercase text-muted">Müsait Masalar</div>
+                <div class="small fw-bold mb-2 text-muted">MÜSAİT MASALAR</div>
                 <div id="previewTablesList" class="d-flex flex-wrap gap-2">
                     <span class="small text-muted">Yükleniyor...</span>
                 </div>
             </div>
             <div class="col-md-7">
-                <div class="small fw-bold mb-2 text-uppercase text-muted">Öne Çıkan Müsait Oyunlar</div>
+                <div class="small fw-bold mb-2 text-muted">ÖNE ÇIKAN MÜSAİT OYUNLAR</div>
                 <div id="previewGamesList" class="d-flex flex-wrap gap-2">
                     <span class="small text-muted">Yükleniyor...</span>
                 </div>
             </div>
         </div>
 
-        <div class="d-flex flex-wrap justify-content-end gap-2 mt-3 pt-3 border-top">
-            <a asp-page="/Oyunlar" class="btn-clear-filters text-decoration-none">
+        <div class="preview-footer-actions d-flex flex-wrap justify-content-end gap-2 mt-3 pt-3 border-top">
+            <a asp-page="/Oyunlar" class="btn-clear-filters justify-content-center text-decoration-none">
                 <i class="bi bi-grid"></i> Tüm Oyunları Gör
             </a>
-            <a asp-page="/Rezervasyon" class="btn-shape btn-color-detail m-0 px-3 text-decoration-none d-inline-flex align-items-center gap-1">
+            <a asp-page="/Rezervasyon" class="btn-shape btn-color-detail m-0 px-3 text-decoration-none d-inline-flex align-items-center justify-content-center gap-1">
                 <i class="bi bi-calendar-check"></i> Hemen Rezervasyon Yap
             </a>
         </div>
     </div>
 </section>
-<div class="
-    list-items-shape
-    d-flex
-    flex-wrap
-    ">
-    <div class="
-        text-box
-        m-1">
-        <a class="
-            fw-bold
-            fs-4
-            text-decoration-none
-            text-color" asp-area="" asp-page="/Oyunlar">Oyun Kütüphanesini Keşfet</a>
-        <p class="
-            hidden-info
-        ">Kafedeki kutu oyunlarını kategorisine ve oyuncu sayısına göre önceden incele.</p>
+<div class="home-features-grid my-4">
+    <div class="text-box home-feature-card m-0 text-center">
+        <a class="fw-bold fs-4 text-decoration-none text-color" asp-area="" asp-page="/Oyunlar">Oyun Kütüphanesini Keşfet</a>
+        <p class="home-feature-desc mb-0 mt-2">Kafedeki kutu oyunlarını kategorisine ve oyuncu sayısına göre önceden incele.</p>
     </div>
-    <div class="
-        text-box
-        m-1">
-        <a class="
-            fw-bold
-            fs-4
-            text-decoration-none
-            text-color" asp-area="" asp-page="/Rezervasyon">Masanı ve Oyununu Ayırt</a>
-        <p class="
-            hidden-info
-        ">Geleceğin tarih ve saati seçerek uygun masayı ve oynamak istediğin oyunu rezerve et.</p>
+    <div class="text-box home-feature-card m-0 text-center">
+        <a class="fw-bold fs-4 text-decoration-none text-color" asp-area="" asp-page="/Rezervasyon">Masanı ve Oyununu Ayırt</a>
+        <p class="home-feature-desc mb-0 mt-2">Geleceğin tarih ve saati seçerek uygun masayı ve oynamak istediğin oyunu rezerve et.</p>
     </div>
-    <div class="
-        text-box
-        m-1">
-        <a class="
-            fw-bold
-            fs-4
-            text-decoration-none
-            text-color" asp-area="" asp-page="/Oyunlar">Gamemaster Desteği</a>
-        <p class="
-            hidden-info
-        ">Kafe çalışanlarımızdan oyun kuralları ve masa kurulumu konusunda anında destek al.</p>
+    <div class="text-box home-feature-card m-0 text-center">
+        <a class="fw-bold fs-4 text-decoration-none text-color" asp-area="" asp-page="/Oyunlar">Gamemaster Desteği</a>
+        <p class="home-feature-desc mb-0 mt-2">Kafe çalışanlarımızdan oyun kuralları ve masa kurulumu konusunda anında destek al.</p>
     </div>
 </div>
 

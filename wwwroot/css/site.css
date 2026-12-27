@@ -1,8 +1,68 @@
+html, body {
+  overflow-x: clip;
+}
+
 body {
   background-color: #FAF6F0;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+}
+
+.active-nav-link {
+  color: #D97706 !important;
+  font-weight: 700;
+  border-bottom: 2px solid #D97706;
+}
+
+.gm-toggler {
+  background-color: #D97706;
+  border: 2px solid #D97706;
+}
+
+.gm-toggler:hover,
+.gm-toggler:focus,
+.gm-toggler:active {
+  background-color: #b45309;
+  border-color: #FAF6F0;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.45);
+}
+
+.home-features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.home-feature-card {
+  justify-content: flex-start;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.home-feature-card:hover {
+  transform: translateY(-3px);
+  border-color: #D97706;
+}
+
+.home-feature-desc {
+  color: #5c493b;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.error-icon-amber {
+  color: #b45309;
+}
+
+.error-request-code {
+  display: inline-block;
+  background-color: #FAF6F0;
+  border: 1px solid #e5ddd3;
+  border-radius: 6px;
+  padding: 4px 10px;
+  word-break: break-all;
+  color: #991b1b;
 }
 
 .text-box{
@@ -119,7 +179,7 @@ body {
 .membership-box{
   background-color: #FFFFFF;
   color: #2B1E16;
-  margin: 30px auto;
+  margin: 16px auto;
   padding: 20px;
   border: 5px solid #2B1E16;
   border-radius: 15px;
@@ -182,6 +242,10 @@ select.form-select::picker-icon {
   color: #2B1E16;
   background-color: #FAF6F0;
   border: 1px solid #2B1E16;
+}
+
+.form-check-input {
+    border: 2px solid #6b5748;
 }
 
 .form-check-input:checked {
@@ -1025,7 +1089,6 @@ select.form-select::picker-icon {
   border: 4px solid #2B1E16;
   border-radius: 15px;
   padding: 22px;
-  margin: 0 30px;
 }
 
 .preview-control {
@@ -1262,7 +1325,23 @@ select.form-select::picker-icon {
 
 @media (max-width: 768px) {
     .search, .search:focus {
-        width: 65vw;
+        flex: 1;
+        width: auto;
+        min-width: 0;
+    }
+
+    .my-4 > .d-flex > .input-group.w-auto:first-child {
+        flex: 1;
+        width: auto !important;
+    }
+
+    .home-features-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .availability-preview-card {
+        margin: 0;
+        padding: 15px;
     }
 
     .dropdown-menu .d-grid {
@@ -1295,6 +1374,10 @@ select.form-select::picker-icon {
         gap: 8px;
     }
 
+    .list-items-shape .text-box {
+        width: 100%;
+    }
+
     .detail-cover-col {
         flex: none;
         width: 100%;
@@ -1325,16 +1408,79 @@ select.form-select::picker-icon {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .availability-preview-card {
-        margin: 0 10px;
-        padding: 15px;
-    }
-
     .preview-counters {
         grid-template-columns: 1fr;
     }
 
     .gm-kpi-grid {
         grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hidden-info {
+        opacity: 1;
+        max-height: 120px;
+        margin-top: 6px;
+        justify-content: center;
+    }
+
+    .reservation-section,
+    .gm-panel-box {
+        padding: 14px;
+    }
+
+    .reservation-games-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .res-search-input {
+        flex: 1;
+        width: auto;
+    }
+
+    .gm-tabs .nav-link {
+        padding: 6px 12px;
+        font-size: 0.88rem;
+    }
+
+    .footer {
+        text-align: center;
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .navbar-brand {
+        font-size: 1rem;
+        white-space: normal;
+        max-width: 78%;
+    }
+
+    .game-cards {
+        width: 100%;
+        max-width: 340px;
+    }
+
+    .table-selection-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .gm-kpi-card {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .cafe-toast-container {
+        right: 10px;
+        left: 10px;
+        bottom: 12px;
+        width: auto;
+        max-width: none;
+    }
+
+    .preview-footer-actions > a,
+    .detail-action-buttons > a,
+    .detail-action-buttons > form {
+        width: 100%;
     }
 }
