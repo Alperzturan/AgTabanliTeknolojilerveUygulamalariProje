@@ -5,22 +5,23 @@
 }
 
 <div class="empty-catalog-box my-5">
-    <i class="bi bi-exclamation-triangle-fill fs-1 text-warning"></i>
+    <i class="bi bi-exclamation-triangle-fill fs-1 error-icon-amber"></i>
     <h2 class="fw-bold mt-3 mb-2">Beklenmeyen Bir Hata Oluştu</h2>
     <p class="text-muted mb-3">
         İsteğiniz işlenirken bir sorun yaşandı. Lütfen birkaç saniye sonra tekrar deneyin veya ana sayfaya dönün.
     </p>
     @if (Model.ShowRequestId)
     {
-        <p class="small text-muted mb-3">
-            <strong>İstek Kodu:</strong> <code>@Model.RequestId</code>
-        </p>
+        <div class="small text-muted mb-3">
+            <div class="fw-semibold mb-1">İstek Kodu:</div>
+            <code class="error-request-code">@Model.RequestId</code>
+        </div>
     }
-    <div class="d-flex flex-wrap justify-content-center gap-2">
-        <a asp-page="/Index" class="btn-shape btn-color-detail text-decoration-none px-3 py-2">
-            <i class="bi bi-house-door me-1"></i> Ana Sayfaya Dön
+    <div class="preview-footer-actions d-flex flex-wrap justify-content-center gap-2">
+        <a asp-page="/Index" class="btn-shape btn-color-detail m-0 text-decoration-none px-3 py-2 d-inline-flex align-items-center justify-content-center gap-1">
+            <i class="bi bi-house-door"></i> Ana Sayfaya Dön
         </a>
-        <a asp-page="/Oyunlar" class="btn-clear-filters text-decoration-none">
+        <a asp-page="/Oyunlar" class="btn-clear-filters justify-content-center text-decoration-none">
             <i class="bi bi-grid"></i> Oyun Kataloğu
         </a>
     </div>
